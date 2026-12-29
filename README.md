@@ -17,7 +17,6 @@ Colours and layout are in `assets/style.css`.
 
 - **Photos.** They load from the owner's Airbnb listings for now and will vanish if a listing changes. Get the originals, put them in `photos/`, and point to them in `build.py`.
 - **Domain.** Change `SITE` in `build.py` to the real domain and rebuild, or search engines will index the wrong address.
-- **WhatsApp.** Confirm `WHATSAPP` in `build.py` is the number that receives messages.
 - **Mbezi.** The owner's listing gives both 2 and 3 bedrooms. Confirm, then add it.
 - **Swahili.** Have a fluent speaker read every page in `sw/`.
 - **Search.** Add the site to Google Search Console, submit `sitemap.xml`, and create a Google Business Profile.
