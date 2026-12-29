@@ -4,7 +4,7 @@ if (form) {
   const { from, to, home, guests } = form.elements;
   const error = form.querySelector(".error");
   const iso = (d) => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  const nice = (v) => new Date(v + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const nice = (v) => new Date(v + "T12:00").toLocaleDateString(document.documentElement.lang === "sw" ? "sw" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
   from.min = to.min = iso(new Date());
   from.addEventListener("change", () => { to.min = from.value || from.min; });
 
@@ -12,10 +12,13 @@ if (form) {
     event.preventDefault();
     const bad = to.value <= from.value;
     error.hidden = !bad;
-    error.textContent = bad ? "Choose a leaving date after your arrival date." : "";
+    error.textContent = bad ? form.dataset.error : "";
     if (bad) return to.focus();
-    const place = home.value ? `the ${home.value}` : "a home in Dar es Salaam";
-    const text = `Hello Nailala Homes, I'd like to stay at ${place} from ${nice(from.value)} to ${nice(to.value)}, for ${guests.value} guest${guests.value === "1" ? "" : "s"}. Is it available, and what is the price?`;
+    const values = {
+      place: home.value ? form.dataset.the + home.value : form.dataset.any,
+      from: nice(from.value), to: nice(to.value), guests: guests.value,
+    };
+    const text = form.dataset.message.replace(/{(\w+)}/g, (_, key) => values[key]);
     window.location.href = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`;
   });
 }
@@ -29,7 +32,7 @@ function show(i) {
   const image = viewer.querySelector("img");
   image.src = full;
   image.alt = alt;
-  viewer.querySelector("p").textContent = `${alt} (${at + 1} of ${shots.length})`;
+  viewer.querySelector("p").textContent = `${alt} (${at + 1} / ${shots.length})`;
 }
 document.querySelectorAll(".shot").forEach((shot) => shot.addEventListener("click", () => {
   shots = [...shot.closest(".strip").querySelectorAll(".shot")];

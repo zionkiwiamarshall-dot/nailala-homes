@@ -96,13 +96,11 @@ a { color: inherit; text-underline-offset: .2em; }
 .book :focus-visible { outline-color: var(--hedge); }
 .error { grid-column: 1 / -1; margin: 0; color: var(--hedge); font-weight: 600; }
 
-/* Questions, Swahili, footer */
+/* Questions, footer */
+.top nav a[hreflang] { font-weight: 700; }
 .faq { display: grid; gap: 2rem; padding: var(--gap) var(--pad); }
 details { border-bottom: 1px solid rgb(23 56 43 / .25); }
 summary { cursor: pointer; font-weight: 600; font-size: 1.15rem; padding: 1.1rem 0; }
-.sw { background: var(--blush); padding: clamp(3rem, 6vw, 5rem) var(--pad); }
-.sw h2 { margin-bottom: 1rem; }
-.sw p { font-size: 1.15rem; }
 .foot { display: grid; gap: 2rem; padding: 3.5rem var(--pad) 7rem; }
 .foot h2 { font-size: 1.75rem; margin-bottom: .5rem; }
 .foot h3 { font-size: 1.15rem; margin-bottom: .5rem; }
@@ -130,7 +128,7 @@ summary { cursor: pointer; font-weight: 600; font-size: 1.15rem; padding: 1.1rem
   .foot { grid-template-columns: 2fr 1fr 1fr; padding-bottom: 4rem; }
 }
 @media (max-width: 30rem) {
-  .top nav a:nth-child(2) { display: none; }
+  .top nav a:nth-child(-n + 2) { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .zzz i { animation: drift 1.1s ease-out backwards; }

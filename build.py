@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Builds the Nailala Homes site. Edit the details below, then run: python3 build.py
 
-Writes index.html, one page per home, sitemap.xml and robots.txt.
+Writes the English pages, the Swahili pages in sw/, sitemap.xml and robots.txt.
+Swahili text is in swahili.py.
 """
 import json
 from datetime import date
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
+
+from swahili import SW
 
 ROOT = Path(__file__).parent
 
@@ -121,7 +124,7 @@ HOMES = [
 
 FAQ = [
     ("Where can I stay in Dar es Salaam with Nailala Homes?", "We have furnished homes in four areas: Kawe, Mikocheni, Mbezi and Tegeta. All are north of the city centre, towards the coast."),
-    ("Is Nailala Homes a B&B?", "Not quite. You get a whole home with its own kitchen, rather than a room with breakfast. Many guests choose us instead of a B&B or hotel because they want space and privacy."),
+    ("Is Nailala Homes a B&B?", "Not quite. You get a whole home with its own kitchen, rather than a room with breakfast. It suits you if you want more space and privacy than a B&B or hotel."),
     ("Can I rent for a month or longer?", "Yes. We take short stays and long-term rentals. Tell us your dates on WhatsApp and we will send you a rate for the full stay."),
     ("How does electricity work?", "Homes here use prepaid meters. We load 10 units for each day of your stay, so a 10-day booking starts with 100 units. If you use more, you top up, and instructions are in the home."),
     ("Which home should I choose?", "Kawe for the pool and the beach. Mikocheni for work and a central base. Mbezi for a quiet house with backup power. Tegeta for families and groups who want a garden."),
@@ -130,6 +133,21 @@ FAQ = [
 
 
 # ---------------------------------------------------------------- helpers
+LANG = "en"
+
+
+def T(text, **values):
+    """The text in the language being built, with any {values} filled in."""
+    out = SW[text] if LANG == "sw" else text
+    for key, value in values.items():
+        out = out.replace("{" + key + "}", str(value))
+    return out
+
+
+def cap(s):
+    return s[0].upper() + s[1:]
+
+
 def e(s):
     return escape(str(s), quote=True)
 
@@ -139,7 +157,7 @@ def wa(message):
 
 
 def ask(home):
-    return wa(f"Hello Nailala Homes, I'd like to ask about the {home['name']}.")
+    return wa(T("Hello Nailala Homes, I'd like to ask about the {name}.", name=T(home["name"])))
 
 
 def photo_url(home, p, width, base=""):
@@ -154,19 +172,19 @@ def img(home, p, sizes, base="", eager=False):
         srcset = ' srcset="' + ", ".join(f"{e(photo_url(home, p, w))} {w}w" for w in (480, 720, 960, 1200)) + f'" sizes="{sizes}"'
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     return (f'<img src="{e(photo_url(home, p, 720, base))}"{srcset} width="{p[1]}" height="{p[2]}" '
-            f'alt="{e(p[3])}, {e(home["area"])}, Dar es Salaam" {load} decoding="async">')
+            f'alt="{e(T(p[3]))}, {e(home["area"])}, Dar es Salaam" {load} decoding="async">')
 
 
 def strip(home, base=""):
     items = "".join(
-        f'<li><button type="button" class="shot" data-full="{e(photo_url(home, p, 1200, base))}" data-alt="{e(p[3])}">'
+        f'<li><button type="button" class="shot" data-full="{e(photo_url(home, p, 1200, base))}" data-alt="{e(T(p[3]))}">'
         f'{img(home, p, "(min-width: 60rem) 20vw, 62vw", base)}</button></li>' for p in home["photos"])
-    return f'<ul class="strip" tabindex="0" aria-label="Photos of the {e(home["name"])}">{items}</ul>'
+    return f'<ul class="strip" tabindex="0" aria-label="{e(T("Photos of the {name}", name=T(home["name"])))}">{items}</ul>'
 
 
 def rating(home):
     score, n = home["rating"]
-    return f'<a class="rating" href="{home["airbnb"]}" rel="noopener">Rated {score} out of 5 by {n} Airbnb guests</a>'
+    return f'<a class="rating" href="{home["airbnb"]}" rel="noopener">{T("Rated {score} out of 5 by {n} Airbnb guests", score=score, n=n)}</a>'
 
 
 def ld(data):
@@ -185,18 +203,26 @@ BUSINESS = {
 
 
 def page(*, title, meta, path, base, body, image, schema):
-    url = SITE + path
-    areas = "".join(f'<li><a href="{base}{h["slug"]}/">{h["name"]}</a></li>' for h in HOMES)
+    # base leads to this language's home page, assets to the site root.
+    assets = base + ("../" if LANG == "sw" else "")
+    english, swahili = SITE + path, SITE + "sw/" + path
+    url = swahili if LANG == "sw" else english
+    switch = (f'<a href="{assets + path or "./"}" lang="en" hreflang="en">English</a>' if LANG == "sw"
+              else f'<a href="{assets}sw/{path}" lang="sw" hreflang="sw">Kiswahili</a>')
+    areas = "".join(f'<li><a href="{base}{h["slug"]}/">{cap(T(h["name"]))}</a></li>' for h in HOMES)
     phones = "".join(f'<li><a href="tel:{t}">{s}</a></li>' for t, s in PHONES)
-    general = wa("Hello Nailala Homes, I'd like to book a stay in Dar es Salaam.")
+    general = wa(T("Hello Nailala Homes, I'd like to book a stay in Dar es Salaam."))
     return f"""<!doctype html>
-<html lang="en">
+<html lang="{LANG}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(meta)}">
 <link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="en" href="{english}">
+<link rel="alternate" hreflang="sw" href="{swahili}">
+<link rel="alternate" hreflang="x-default" href="{english}">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#17382b">
 <meta property="og:type" content="website">
@@ -206,20 +232,21 @@ def page(*, title, meta, path, base, body, image, schema):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{e(image)}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{assets}assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://a0.muscache.com">
-<link rel="preload" href="{base}assets/reem-kufi.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{base}assets/style.css">
+<link rel="preload" href="{assets}assets/reem-kufi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{assets}assets/style.css">
 {ld({"@context": "https://schema.org", "@graph": schema})}
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">{T("Skip to content")}</a>
 <header class="top">
   <a class="logo" href="{base or './'}" aria-label="Nailala Homes, home page">Nailala<span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span><small>Homes</small></a>
   <nav aria-label="Main">
-    <a href="{base}#homes">Homes</a>
-    <a href="{base}#questions">Questions</a>
+    <a href="{base}#homes">{T("Homes")}</a>
+    <a href="{base}#questions">{T("Questions")}</a>
     <a href="{INSTAGRAM}" rel="noopener">Instagram</a>
+    {switch}
   </nav>
 </header>
 <main id="main">
@@ -228,38 +255,39 @@ def page(*, title, meta, path, base, body, image, schema):
 <footer class="foot">
   <div>
     <h2>Nailala Homes</h2>
-    <p>Furnished homes for short and long stays in Dar es Salaam, Tanzania.</p>
+    <p>{T("Furnished homes for short and long stays in Dar es Salaam, Tanzania.")}</p>
   </div>
-  <div><h3>Our homes</h3><ul>{areas}</ul></div>
-  <div><h3>Contact</h3><ul>{phones}<li><a href="{e(general)}" rel="noopener">WhatsApp</a></li><li><a href="{INSTAGRAM}" rel="noopener">Instagram @nailala.homes</a></li></ul></div>
+  <div><h3>{T("Our homes")}</h3><ul>{areas}</ul></div>
+  <div><h3>{T("Contact")}</h3><ul>{phones}<li><a href="{e(general)}" rel="noopener">WhatsApp</a></li><li><a href="{INSTAGRAM}" rel="noopener">Instagram @nailala.homes</a></li></ul></div>
 </footer>
-<a class="dock" href="{e(general)}" rel="noopener">Chat on WhatsApp</a>
-<dialog class="viewer" aria-label="Photo viewer">
+<a class="dock" href="{e(general)}" rel="noopener">{T("Chat on WhatsApp")}</a>
+<dialog class="viewer" aria-label="{T("Photo viewer")}">
   <img alt="">
   <p></p>
-  <div><button type="button" data-step="-1">Previous</button><button type="button" data-step="1">Next</button><button type="button" data-close>Close</button></div>
+  <div><button type="button" data-step="-1">{T("Previous")}</button><button type="button" data-step="1">{T("Next")}</button><button type="button" data-close>{T("Close")}</button></div>
 </dialog>
-<script src="{base}assets/site.js" defer></script>
+<script src="{assets}assets/site.js" defer></script>
 </body>
 </html>
 """
 
 
 def enquiry(selected=""):
-    opts = "".join(f'<option{" selected" if h["slug"] == selected else ""}>{h["name"]}</option>' for h in HOMES)
+    opts = "".join(f'<option value="{T(h["name"])}"{" selected" if h["slug"] == selected else ""}>{cap(T(h["name"]))}</option>' for h in HOMES)
     return f"""<section class="book" id="book">
   <div>
-    <h2>Check your dates</h2>
-    <p>Fill this in and WhatsApp opens with the message written for you. We reply with availability and a price.</p>
-    <p>Prefer to call? {' or '.join(f'<a href="tel:{t}">{s}</a>' for t, s in PHONES)}</p>
+    <h2>{T("Check your dates")}</h2>
+    <p>{T("Fill this in and WhatsApp opens with the message written for you. We reply with availability and a price.")}</p>
+    <p>{T("Prefer to call?")} {(" " + T("or") + " ").join(f'<a href="tel:{t}">{s}</a>' for t, s in PHONES)}</p>
   </div>
-  <form data-wa="{WHATSAPP}">
-    <label class="wide">Home<select name="home"><option value="">Not sure yet</option>{opts}</select></label>
-    <label>Arriving<input type="date" name="from" required></label>
-    <label>Leaving<input type="date" name="to" required></label>
-    <label class="wide">Guests<input type="number" name="guests" min="1" max="20" value="2" required></label>
+  <form data-wa="{WHATSAPP}" data-error="{e(T('Choose a leaving date after your arrival date.'))}" data-any="{e(T('a home in Dar es Salaam'))}" data-the="{'the ' if LANG == 'en' else ''}"
+    data-message="{e(T("Hello Nailala Homes, I'd like to stay at {place} from {from} to {to}. Guests: {guests}. Is it available, and what is the price?"))}">
+    <label class="wide">{T("Home")}<select name="home"><option value="">{T("Not sure yet")}</option>{opts}</select></label>
+    <label>{T("Arriving")}<input type="date" name="from" required></label>
+    <label>{T("Leaving")}<input type="date" name="to" required></label>
+    <label class="wide">{T("Guests")}<input type="number" name="guests" min="1" max="20" value="2" required></label>
     <p class="error" role="alert" hidden></p>
-    <button class="btn wide" type="submit">Ask on WhatsApp</button>
+    <button class="btn wide" type="submit">{T("Ask on WhatsApp")}</button>
   </form>
 </section>"""
 
@@ -267,117 +295,121 @@ def enquiry(selected=""):
 # ---------------------------------------------------------------- pages
 def build_index():
     doors = "".join(
-        f'<li class="door {h["slug"]}"><a href="#{h["slug"]}">{img(h, h["photos"][0], "(min-width: 60rem) 23vw, 60vw", eager=i < 2)}'
-        f'<span><b>{h["area"]}</b> {h["facts"][0]}</span></a></li>' for i, h in enumerate(HOMES))
+        f'<li class="door {h["slug"]}"><a href="#{h["slug"]}">{img(h, h["photos"][0], "(min-width: 60rem) 23vw, 60vw", base="../" if LANG == "sw" else "", eager=i < 2)}'
+        f'<span><b>{h["area"]}</b> {T(h["facts"][0])}</span></a></li>' for i, h in enumerate(HOMES))
     homes = "".join(f"""
 <article class="home {h['slug']}" id="{h['slug']}">
   <div class="about">
-    <h3>{h['name']}</h3>
-    <p class="lead">{h['lead']}</p>
-    <ul class="facts">{''.join(f'<li>{f}</li>' for f in h['facts'])}</ul>
+    <h3>{cap(T(h['name']))}</h3>
+    <p class="lead">{T(h['lead'])}</p>
+    <ul class="facts">{''.join(f'<li>{T(f)}</li>' for f in h['facts'])}</ul>
     <p>{rating(h)}</p>
-    <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">Ask about {h['area']}</a><a class="more" href="{h['slug']}/">See the {h['name']}</a></p>
+    <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a><a class="more" href="{h['slug']}/">{T("See the {name}", name=T(h["name"]))}</a></p>
   </div>
-  {strip(h)}
+  {strip(h, "../" if LANG == "sw" else "")}
 </article>""" for h in HOMES)
-    faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in FAQ)
+    faq = "".join(f"<details><summary>{e(T(q))}</summary><p>{e(T(a))}</p></details>" for q, a in FAQ)
     body = f"""
 <section class="hero">
   <div class="intro">
-    <h1>Sleep well in Dar es Salaam</h1>
+    <h1>{T("Sleep well in Dar es Salaam")}</h1>
     <div>
-      <p>Four furnished homes for short and long stays, each with its own kitchen, wifi and air conditioning. Stay a few nights or a few months.</p>
-      <a class="btn" href="#book">Check your dates</a>
+      <p>{T("Four furnished homes for short and long stays, each with its own kitchen, wifi and air conditioning. Stay a few nights or a few months.")}</p>
+      <a class="btn" href="#book">{T("Check your dates")}</a>
     </div>
   </div>
   <ul class="doors">{doors}</ul>
 </section>
 <section class="homes" id="homes">
-  <h2>Places to stay in Kawe, Mikocheni, Mbezi and Tegeta</h2>
+  <h2>{T("Places to stay in Kawe, Mikocheni, Mbezi and Tegeta")}</h2>
   {homes}
-  <p class="note">Guest ratings are from Airbnb, {RATINGS_DATE}.</p>
+  <p class="note">{T("Guest ratings are from Airbnb, {when}.", when=T(RATINGS_DATE))}</p>
 </section>
 {enquiry()}
 <section class="faq" id="questions">
-  <h2>Before you book</h2>
+  <h2>{T("Before you book")}</h2>
   <div>{faq}</div>
-</section>
-<section class="sw" lang="sw">
-  <h2>Karibu Nailala Homes</h2>
-  <p>Tunapangisha nyumba zenye samani Dar es Salaam, kwa muda mfupi au mrefu. Tupo Kawe, Mikocheni, Mbezi na Tegeta. Tutumie tarehe zako kwa WhatsApp, nasi tutakujibu kuhusu nafasi na bei.</p>
-  <a class="btn" href="{e(wa('Habari Nailala Homes, naomba kuuliza kuhusu nyumba ya kupanga.'))}" rel="noopener">Tuandikie WhatsApp</a>
 </section>"""
     schema = [
         BUSINESS,
-        {"@type": "WebSite", "@id": SITE + "#site", "url": SITE, "name": "Nailala Homes", "publisher": {"@id": SITE + "#business"}, "inLanguage": "en"},
-        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]},
+        {"@type": "WebSite", "@id": SITE + "#site", "url": SITE, "name": "Nailala Homes", "publisher": {"@id": SITE + "#business"}, "inLanguage": ["en", "sw"]},
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": T(q), "acceptedAnswer": {"@type": "Answer", "text": T(a)}} for q, a in FAQ]},
     ]
-    return page(title="Nailala Homes | Furnished Places to Stay in Dar es Salaam",
-                meta="Furnished holiday homes and apartments in Dar es Salaam, Tanzania. Short and long stays in Kawe, Mikocheni, Mbezi and Tegeta. Check dates on WhatsApp.",
+    return page(title=T("Nailala Homes | Furnished Places to Stay in Dar es Salaam"),
+                meta=T("Furnished holiday homes and apartments in Dar es Salaam, Tanzania. Short and long stays in Kawe, Mikocheni, Mbezi and Tegeta. Check dates on WhatsApp."),
                 path="", base="", body=body, image=photo_url(HOMES[3], HOMES[3]["photos"][1], 1200, SITE), schema=schema)
 
 
 def build_home(h):
     base = "../"
+    assets = "../../" if LANG == "sw" else "../"
     others = "".join(
-        f'<li class="door {o["slug"]}"><a href="../{o["slug"]}/">{img(o, o["photos"][0], "(min-width: 60rem) 30vw, 60vw", base)}<span><b>{o["area"]}</b> {o["facts"][0]}</span></a></li>'
+        f'<li class="door {o["slug"]}"><a href="../{o["slug"]}/">{img(o, o["photos"][0], "(min-width: 60rem) 30vw, 60vw", assets)}<span><b>{o["area"]}</b> {T(o["facts"][0])}</span></a></li>'
         for o in HOMES if o is not h)
     body = f"""
 <article class="single {h['slug']}">
   <div class="about">
     <p class="crumb"><a href="../">Nailala Homes</a> / {h['area']}</p>
-    <h1>{h['name']}, Dar es Salaam</h1>
-    <p class="lead">{h['lead']}</p>
-    <ul class="facts">{''.join(f'<li>{f}</li>' for f in h['facts'])}</ul>
-    <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">Ask about {h['area']}</a><a class="more" href="#book">Check your dates</a></p>
+    <h1>{cap(T(h['name']))}, Dar es Salaam</h1>
+    <p class="lead">{T(h['lead'])}</p>
+    <ul class="facts">{''.join(f'<li>{T(f)}</li>' for f in h['facts'])}</ul>
+    <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a><a class="more" href="#book">{T("Check your dates")}</a></p>
   </div>
-  {strip(h, base)}
+  {strip(h, assets)}
 </article>
 <section class="detail">
   <div>
-    <h2>About this home</h2>
-    {''.join(f'<p>{p}</p>' for p in h['body'])}
-    <h2>Staying in {h['area']}</h2>
-    <p>{h['nearby']}</p>
-    <h2>Electricity</h2>
-    <p>{FAQ[3][1]}</p>
+    <h2>{T("About this home")}</h2>
+    {''.join(f'<p>{T(p)}</p>' for p in h['body'])}
+    <h2>{T("Staying in {area}", area=h["area"])}</h2>
+    <p>{T(h['nearby'])}</p>
+    <h2>{T("Electricity")}</h2>
+    <p>{T(FAQ[3][1])}</p>
   </div>
   <div>
-    <h2>What you get</h2>
-    <ul class="gets">{''.join(f'<li>{a}</li>' for a in h['amenities'])}</ul>
+    <h2>{T("What you get")}</h2>
+    <ul class="gets">{''.join(f'<li>{T(a)}</li>' for a in h['amenities'])}</ul>
     <p>{rating(h)}</p>
   </div>
 </section>
 {enquiry(h['slug'])}
 <section class="others">
-  <h2>Our other homes in Dar es Salaam</h2>
+  <h2>{T("Our other homes in Dar es Salaam")}</h2>
   <ul class="doors">{others}</ul>
 </section>"""
-    url = f"{SITE}{h['slug']}/"
+    root = SITE + ("sw/" if LANG == "sw" else "")
+    url = f"{root}{h['slug']}/"
     place = {
-        "@type": h["kind"], "@id": url + "#home", "name": f"{h['name']}, Dar es Salaam", "url": url, "description": h["meta"],
+        "@type": h["kind"], "@id": url + "#home", "name": f"{cap(T(h['name']))}, Dar es Salaam", "url": url, "description": T(h["meta"]),
         "image": [photo_url(h, p, 1200, SITE) for p in h["photos"]],
         "address": {"@type": "PostalAddress", "streetAddress": h["area"], "addressLocality": "Dar es Salaam", "addressCountry": "TZ"},
         "occupancy": {"@type": "QuantitativeValue", "maxValue": h["sleeps"]},
-        "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": a, "value": True} for a in h["amenities"]],
+        "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": T(a), "value": True} for a in h["amenities"]],
     }
     if h["beds"]:
         place["numberOfBedrooms"] = h["beds"]
         place["numberOfBathroomsTotal"] = h["baths"]
     schema = [BUSINESS, place, {"@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Nailala Homes", "item": SITE},
-        {"@type": "ListItem", "position": 2, "name": h["name"], "item": url}]}]
-    return page(title=h["title"], meta=h["meta"], path=h["slug"] + "/", base=base, body=body,
+        {"@type": "ListItem", "position": 1, "name": "Nailala Homes", "item": root},
+        {"@type": "ListItem", "position": 2, "name": cap(T(h["name"])), "item": url}]}]
+    return page(title=T(h["title"]), meta=T(h["meta"]), path=h["slug"] + "/", base=base, body=body,
                 image=photo_url(h, h["photos"][0], 1200, SITE), schema=schema)
 
 
 if __name__ == "__main__":
-    (ROOT / "index.html").write_text(build_index(), encoding="utf-8")
-    for h in HOMES:
-        (ROOT / h["slug"]).mkdir(exist_ok=True)
-        (ROOT / h["slug"] / "index.html").write_text(build_home(h), encoding="utf-8")
+    paths = [""] + [h["slug"] + "/" for h in HOMES]
+    for LANG, folder in (("en", ROOT), ("sw", ROOT / "sw")):
+        folder.mkdir(exist_ok=True)
+        (folder / "index.html").write_text(build_index(), encoding="utf-8")
+        for h in HOMES:
+            (folder / h["slug"]).mkdir(exist_ok=True)
+            (folder / h["slug"] / "index.html").write_text(build_home(h), encoding="utf-8")
     today = date.today().isoformat()
-    urls = "".join(f"<url><loc>{SITE}{p}</loc><lastmod>{today}</lastmod></url>" for p in [""] + [h["slug"] + "/" for h in HOMES])
-    (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
+    urls = ""
+    for p in paths:
+        links = "".join(f'<xhtml:link rel="alternate" hreflang="{code}" href="{SITE}{pre}{p}"/>' for code, pre in (("en", ""), ("sw", "sw/")))
+        for pre in ("", "sw/"):
+            urls += f"<url><loc>{SITE}{pre}{p}</loc>{links}<lastmod>{today}</lastmod></url>\n"
+    (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + "</urlset>\n")
     (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
-    print("Built", 1 + len(HOMES), "pages")
+    print("Built", 2 * len(paths), "pages")
