@@ -48,7 +48,7 @@ a { color: inherit; text-underline-offset: .2em; }
 
 .hero { background: linear-gradient(var(--leaf) 72%, #fff 72%); color: var(--blush); padding-top: clamp(2rem, 5vw, 4rem); }
 .intro { display: grid; gap: 1.25rem; padding: 0 var(--pad) clamp(2rem, 4vw, 3.5rem); }
-.hero h1 { font-size: clamp(3rem, 8.4vw, 7.25rem); line-height: .95; letter-spacing: -.01em; word-spacing: .12em; max-width: 9em; }
+.hero h1 { font-size: clamp(2.9rem, 7.6vw, 6.75rem); line-height: .95; letter-spacing: -.01em; word-spacing: .08em; max-width: 10em; }
 .intro p { font-size: 1.15rem; max-width: 42ch; }
 
 .doors { display: grid; grid-auto-flow: column; grid-auto-columns: min(60vw, 17rem); gap: .9rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--pad); padding: 0 var(--pad) .5rem; }
