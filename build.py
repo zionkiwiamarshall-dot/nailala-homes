@@ -416,7 +416,7 @@ def page(*, title, meta, path, base, body, image, schema, front=False):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{assets}assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://a0.muscache.com">
-<link rel="preload" href="{assets}assets/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{assets}assets/josefin-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{assets}assets/{asset("style.css")}">
 {ld({"@context": "https://schema.org", "@graph": schema})}
 </head>
@@ -563,7 +563,7 @@ def build_home(h):
 <article class="single {h['slug']}">
   <div class="about">
     <p class="crumb"><a href="../">Nailala Homes</a> / {h['area']}</p>
-    <h1>{cap(T(h['name']))}, Dar es Salaam</h1>
+    <h1>{cap(T(h['name']))}, Dar&nbsp;es&nbsp;Salaam</h1>
     <p class="lead">{T(h['lead'])}</p>
     <ul class="facts">{''.join(f'<li>{T(f)}</li>' for f in h['facts'])}</ul>
     {price(h)}
