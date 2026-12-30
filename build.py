@@ -503,7 +503,7 @@ def build_index():
     views = "".join(img(h, h["photos"][0], "100vw", base=root, eager=True, wait=i > 0) for i, h in enumerate(HOMES))
     captions = "".join(
         f'<a href="{h["slug"]}/"><b>{cap(T(h["name"]))}</b><span>{", ".join(T(f) for f in h["facts"][:2])}</span>'
-        f'{"<span>" + nightly(h) + "</span>" if h.get("rate") else ""}</a>' for h in HOMES)
+        f'{"<span>" + nightly(h) + (", " + T("about ${rate}", rate=h["rate"]) if SHOW_DOLLARS else "") + "</span>" if h.get("rate") else ""}</a>' for h in HOMES)
     marks = "".join(f'<button type="button" aria-label="{e(cap(T(h["name"])))}"><i></i></button>' for h in HOMES)
     options = "".join(f'<option value="{h["slug"]}">{cap(T(h["name"]))}</option>' for h in HOMES)
     body = f"""
