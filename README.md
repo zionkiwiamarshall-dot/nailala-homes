@@ -15,7 +15,7 @@ Colours and layout are in `assets/style.css`.
 
 ## Before launch
 
-- **Photos.** They load from the owner's Airbnb listings for now and will vanish if a listing changes. Get the originals, put them in `photos/`, and point to them in `build.py`.
+- **Photos.** Mikocheni uses the owner's own files in `photos/` (one bedroom photo is still from Airbnb). The other homes load from the owner's Airbnb listings for now and will vanish if a listing changes. Get the originals, put them in `photos/`, and point to them in `build.py`.
 - **Domain.** Change `SITE` in `build.py` to the real domain and rebuild, or search engines will index the wrong address.
 - **Mbezi.** The owner's listing gives both 2 and 3 bedrooms. Confirm, then add it.
 - **Swahili.** Have a fluent speaker read every page in `sw/`.

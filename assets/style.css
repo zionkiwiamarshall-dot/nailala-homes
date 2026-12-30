@@ -68,6 +68,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .single h1 { font-size: clamp(2.4rem, 6.2vw, 5rem); max-width: 11em; margin-bottom: 1rem; }
 .lead { font-size: clamp(1.15rem, 1.7vw, 1.35rem); line-height: 1.45; max-width: 38ch; }
 .facts { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; font-weight: 700; margin-bottom: 1rem; }
+.price { font: 500 1.6rem/1.2 var(--display); }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin: 0; }
 .more { font-weight: 600; padding: .5rem 0; }
 .crumb { font-size: .95rem; }
@@ -120,8 +121,9 @@ summary { cursor: pointer; font-weight: 600; font-size: 1.15rem; padding: 1.1rem
   .intro { grid-template-columns: 1.7fr 1fr; align-items: end; gap: 3rem; }
   .doors { grid-auto-columns: 1fr; gap: 1.25rem; overflow: visible; }
   .home .about { display: grid; grid-template-columns: 1.25fr 1fr; column-gap: 3rem; align-items: start; }
-  .home .about h3 { grid-row: 1 / 5; }
+  .home .about h3 { grid-row: 1 / 6; }
   .strip { grid-auto-columns: 1fr; overflow: visible; }
+  .strip.many { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); }
   .detail { grid-template-columns: 1.5fr 1fr; gap: 5rem; }
   .book { grid-template-columns: 1fr 1fr; gap: 5rem; }
   .faq { grid-template-columns: 1fr 1.7fr; gap: 4rem; }

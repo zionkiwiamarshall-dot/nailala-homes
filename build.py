@@ -25,7 +25,8 @@ RATINGS_DATE = "December 2026"
 CDN = "https://a0.muscache.com/im/pictures/hosting/Hosting-"
 
 # Each photo is (file, width, height, description). To use your own files, put
-# them in a photos/ folder and write "photos/kawe-1.jpg" as the file.
+# them in the photos/ folder and write "photos/kawe-1.jpg" as the file. A smaller
+# "photos/kawe-1-480.jpg", if there is one, is used on phones.
 HOMES = [
     {
         "slug": "kawe", "area": "Kawe", "kind": "Apartment",
@@ -54,23 +55,29 @@ HOMES = [
         "slug": "mikocheni", "area": "Mikocheni", "kind": "House",
         "name": "Mikocheni house",
         "title": "Mikocheni Furnished House, Dar es Salaam | 2-Bedroom Short Stay",
-        "meta": "Furnished two-bedroom house in Mikocheni B, Dar es Salaam. Fast wifi, desk, air conditioning, kitchen and parking. Short and long stays. Book on WhatsApp.",
+        "meta": "Furnished two-bedroom house in Mikocheni B, Dar es Salaam, for $70 per night. Fast wifi, desk, air conditioning, kitchen and parking. Book on WhatsApp.",
         "lead": "A two-bedroom house in Mikocheni B, set up for remote work and longer stays.",
         "body": [
-            "You have the whole front house: two bedrooms, a living room, a full kitchen and a proper desk. There is parking inside the gate for one car.",
+            "You have the whole front house: two bedrooms, a living room, a full kitchen and a proper desk. The kitchen has a gas cooker, microwave, fridge, pots and dishes. There is parking inside the gate for one car.",
             "Mikocheni is our most central area, so this is the one to choose for meetings, shopping and getting around the city. Children are welcome and we can set up a cot.",
         ],
         "nearby": "Shops are close by, and it is easy to reach by car, bike or on foot.",
+        "rate": 70,
         "facts": ["Sleeps 4", "2 bedrooms", "2.5 bathrooms"], "sleeps": 4, "beds": 2, "baths": 2.5,
         "amenities": ["Fast wifi", "Desk", "Air conditioning", "Kitchen", "TV", "Washing machine", "Free parking", "Cot on request"],
         "rating": ("4.74", 31), "airbnb": "https://www.airbnb.com/rooms/1143172913261611379",
         "id": "1143172913261611379",
         "photos": [
-            ("0450c7af-819c-4252-853a-7a00ca2641a7", 1200, 1600, "Living and dining room with a polished wood table, grey sofa and bright painting"),
-            ("efa917f1-8ce6-499f-853a-7ccc1b7a9962", 720, 994, "Grey sofa with patterned cushions beside a cane armchair"),
-            ("a42c0bb0-cc82-4813-ad8d-089271ff0dea", 720, 976, "Living room seen past a large potted palm"),
+            ("photos/mikocheni-1.jpg", 810, 1080, "Living and dining room with a polished wood table, grey sofa and bright painting"),
+            ("photos/mikocheni-2.jpg", 796, 1080, "Living room with a grey sofa, large painting and potted palm"),
+            ("photos/mikocheni-3.jpg", 782, 1080, "Grey sofa with patterned cushions beside a cane armchair"),
             ("d7d089e6-e117-41fb-b311-9003ca64fa4a", 720, 960, "Bedroom with white bedding, patterned curtains and open shelves"),
-            ("8560a88d-1885-457b-a841-64b91d42ae89", 720, 960, "Work desk and chair under a framed botanical print"),
+            ("photos/mikocheni-5.jpg", 810, 1080, "Bedroom wardrobe with fresh towels and iron, and the bed seen in a wall mirror"),
+            ("photos/mikocheni-6.jpg", 810, 1080, "Work desk and chair under a framed botanical print"),
+            ("photos/mikocheni-7.jpg", 810, 1080, "Kitchen with gas cooker, microwave, kettle and dishes"),
+            ("photos/mikocheni-8.jpg", 810, 1080, "Kitchen shelf with plates, bowls, mugs, glasses and pots"),
+            ("photos/mikocheni-9.jpg", 810, 1080, "Dining table with black chairs, next to the kitchen"),
+            ("photos/mikocheni-10.jpg", 810, 1080, "Cane armchair in the living room, with the desk area behind"),
         ],
     },
     {
@@ -162,7 +169,8 @@ def ask(home):
 
 def photo_url(home, p, width, base=""):
     if "/" in p[0]:
-        return base + p[0]
+        small = p[0].replace(".jpg", "-480.jpg")
+        return base + (small if width <= 480 and (ROOT / small).exists() else p[0])
     return f"{CDN}{home['id']}/original/{p[0]}.jpeg?im_w={width}"
 
 
@@ -170,16 +178,25 @@ def img(home, p, sizes, base="", eager=False):
     srcset = ""
     if "/" not in p[0]:
         srcset = ' srcset="' + ", ".join(f"{e(photo_url(home, p, w))} {w}w" for w in (480, 720, 960, 1200)) + f'" sizes="{sizes}"'
+    elif (ROOT / p[0].replace(".jpg", "-480.jpg")).exists():
+        srcset = f' srcset="{photo_url(home, p, 480, base)} 480w, {photo_url(home, p, 1200, base)} {p[1]}w" sizes="{sizes}"'
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     return (f'<img src="{e(photo_url(home, p, 720, base))}"{srcset} width="{p[1]}" height="{p[2]}" '
             f'alt="{e(T(p[3]))}, {e(home["area"])}, Dar es Salaam" {load} decoding="async">')
 
 
-def strip(home, base=""):
+def price(home):
+    if not home.get("rate"):
+        return ""
+    return f'<p class="price">{T("${rate} per night", rate=home["rate"])}</p>'
+
+
+def strip(home, base="", limit=None):
     items = "".join(
         f'<li><button type="button" class="shot" data-full="{e(photo_url(home, p, 1200, base))}" data-alt="{e(T(p[3]))}">'
-        f'{img(home, p, "(min-width: 60rem) 20vw, 62vw", base)}</button></li>' for p in home["photos"])
-    return f'<ul class="strip" tabindex="0" aria-label="{e(T("Photos of the {name}", name=T(home["name"])))}">{items}</ul>'
+        f'{img(home, p, "(min-width: 60rem) 20vw, 62vw", base)}</button></li>' for p in home["photos"][:limit])
+    many = " many" if len(home["photos"][:limit]) > 5 else ""
+    return f'<ul class="strip{many}" tabindex="0" aria-label="{e(T("Photos of the {name}", name=T(home["name"])))}">{items}</ul>'
 
 
 def rating(home):
@@ -303,10 +320,11 @@ def build_index():
     <h3>{cap(T(h['name']))}</h3>
     <p class="lead">{T(h['lead'])}</p>
     <ul class="facts">{''.join(f'<li>{T(f)}</li>' for f in h['facts'])}</ul>
+    {price(h)}
     <p>{rating(h)}</p>
     <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a><a class="more" href="{h['slug']}/">{T("See the {name}", name=T(h["name"]))}</a></p>
   </div>
-  {strip(h, "../" if LANG == "sw" else "")}
+  {strip(h, "../" if LANG == "sw" else "", 5)}
 </article>""" for h in HOMES)
     faq = "".join(f"<details><summary>{e(T(q))}</summary><p>{e(T(a))}</p></details>" for q, a in FAQ)
     body = f"""
@@ -353,6 +371,7 @@ def build_home(h):
     <h1>{cap(T(h['name']))}, Dar es Salaam</h1>
     <p class="lead">{T(h['lead'])}</p>
     <ul class="facts">{''.join(f'<li>{T(f)}</li>' for f in h['facts'])}</ul>
+    {price(h)}
     <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a><a class="more" href="#book">{T("Check your dates")}</a></p>
   </div>
   {strip(h, assets)}
@@ -389,7 +408,11 @@ def build_home(h):
     if h["beds"]:
         place["numberOfBedrooms"] = h["beds"]
         place["numberOfBathroomsTotal"] = h["baths"]
-    schema = [BUSINESS, place, {"@type": "BreadcrumbList", "itemListElement": [
+    offer = []
+    if h.get("rate"):
+        offer = [{"@type": "Offer", "url": url, "offeredBy": {"@id": SITE + "#business"}, "itemOffered": {"@id": url + "#home"},
+                  "priceSpecification": {"@type": "UnitPriceSpecification", "price": h["rate"], "priceCurrency": "USD", "unitCode": "DAY"}}]
+    schema = [BUSINESS, place, *offer, {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Nailala Homes", "item": root},
         {"@type": "ListItem", "position": 2, "name": cap(T(h["name"])), "item": url}]}]
     return page(title=T(h["title"]), meta=T(h["meta"]), path=h["slug"] + "/", base=base, body=body,
