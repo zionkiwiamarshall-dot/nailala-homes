@@ -4,6 +4,7 @@
 Writes the English pages, the Swahili pages in sw/, sitemap.xml and robots.txt.
 Swahili text is in swahili.py.
 """
+import hashlib
 import json
 from datetime import date
 from html import escape
@@ -159,6 +160,11 @@ def e(s):
     return escape(str(s), quote=True)
 
 
+def asset(name):
+    """File name plus a code that changes with its contents, so browsers never show an old copy."""
+    return f"{name}?v={hashlib.sha256((ROOT / 'assets' / name).read_bytes()).hexdigest()[:8]}"
+
+
 def wa(message):
     return f"https://wa.me/{WHATSAPP}?text={quote(message)}"
 
@@ -252,7 +258,7 @@ def page(*, title, meta, path, base, body, image, schema):
 <link rel="icon" href="{assets}assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://a0.muscache.com">
 <link rel="preload" href="{assets}assets/reem-kufi.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{assets}assets/style.css">
+<link rel="stylesheet" href="{assets}assets/{asset("style.css")}">
 {ld({"@context": "https://schema.org", "@graph": schema})}
 </head>
 <body>
@@ -283,7 +289,7 @@ def page(*, title, meta, path, base, body, image, schema):
   <p></p>
   <div><button type="button" data-step="-1">{T("Previous")}</button><button type="button" data-step="1">{T("Next")}</button><button type="button" data-close>{T("Close")}</button></div>
 </dialog>
-<script src="{assets}assets/site.js" defer></script>
+<script src="{assets}assets/{asset("site.js")}" defer></script>
 </body>
 </html>
 """
