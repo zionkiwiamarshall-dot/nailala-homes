@@ -262,11 +262,12 @@ def strip(home, base=""):
             f'<div class="controls" role="group" aria-label="{label}" hidden>{controls}</div></div>')
 
 
-def rating(home):
+def rating(home, link=True):
     if "rating" not in home:
         return ""
     score, n = home["rating"]
-    return f'<a class="rating" href="{home["airbnb"]}" rel="noopener">{T("Rated {score} out of 5 by {n} Airbnb guests", score=score, n=n)}</a>'
+    text = T("Rated {score} out of 5 by {n} Airbnb guests", score=score, n=n)
+    return f'<p><a class="rating" href="{home["airbnb"]}" rel="noopener">{text}</a></p>' if link else f"<p>{text}</p>"
 
 
 def save_button(home):
@@ -366,6 +367,7 @@ def page(*, title, meta, path, base, body, image, schema):
     <a href="{INSTAGRAM}" rel="noopener">Instagram</a>
     {switch}
   </nav>
+  <div class="ask"><a class="btn dock" href="{e(general)}" rel="noopener">{T("Chat on WhatsApp")}</a></div>
 </header>
 <main id="main">
 {body}
@@ -378,7 +380,6 @@ def page(*, title, meta, path, base, body, image, schema):
   <div><h3>{T("Our homes")}</h3><ul>{areas}</ul></div>
   <div><h3>{T("Contact")}</h3><ul>{phones}<li><a href="{e(general)}" rel="noopener">WhatsApp</a></li><li><a href="{INSTAGRAM}" rel="noopener">Instagram @nailala.homes</a></li></ul></div>
 </footer>
-<a class="dock" href="{e(general)}" rel="noopener">{T("Chat on WhatsApp")}</a>
 <dialog class="viewer" aria-label="{T("Photo viewer")}">
   <img alt="">
   <p></p>
@@ -391,15 +392,9 @@ def page(*, title, meta, path, base, body, image, schema):
 """
 
 
-def enquiry(selected=""):
+def date_form(selected=""):
     opts = "".join(f'<option data-slug="{h["slug"]}" value="{T(h["name"])}"{" selected" if h["slug"] == selected else ""}>{cap(T(h["name"]))}</option>' for h in HOMES)
-    return f"""<section class="book" id="book">
-  <div>
-    <h2>{T("Check your dates")}</h2>
-    <p>{T("Fill this in and WhatsApp opens with the message written for you. We reply with availability and a price.")}</p>
-    <p>{T("Prefer to call?")} {(" " + T("or") + " ").join(f'<a href="tel:{t}">{s}</a>' for t, s in PHONES)}</p>
-  </div>
-  <form data-wa="{WHATSAPP}" data-error="{e(T('Choose a leaving date after your arrival date.'))}" data-any="{e(T('a home in Dar es Salaam'))}" data-the="{'the ' if LANG == 'en' else ''}"
+    return f"""<form data-wa="{WHATSAPP}" data-error="{e(T('Choose a leaving date after your arrival date.'))}" data-any="{e(T('a home in Dar es Salaam'))}" data-the="{'the ' if LANG == 'en' else ''}"
     data-message="{e(T("Hello Nailala Homes, I'd like to stay at {place} from {from} to {to}. Guests: {guests}. Is it available, and what is the price?"))}">
     <label class="wide">{T("Home")}<select name="home"><option value="">{T("Not sure yet")}</option>{opts}</select></label>
     <label>{T("Arriving")}<input type="date" name="from" required></label>
@@ -408,15 +403,25 @@ def enquiry(selected=""):
     <p class="total" aria-live="polite" hidden></p>
     <p class="error" role="alert" hidden></p>
     <button class="btn wide" type="submit">{T("Ask on WhatsApp")}</button>
-  </form>
+  </form>"""
+
+
+def enquiry(selected=""):
+    return f"""<section class="book" id="book">
+  <div>
+    <h2>{T("Check your dates")}</h2>
+    <p>{T("Fill this in and WhatsApp opens with the message written for you. We reply with availability and a price.")}</p>
+    <p>{T("Prefer to call?")} {(" " + T("or") + " ").join(f'<a href="tel:{t}">{s}</a>' for t, s in PHONES)}</p>
+  </div>
+  {date_form(selected)}
 </section>"""
 
 
 # ---------------------------------------------------------------- pages
 def build_index():
     doors = "".join(
-        f'<li class="door {h["slug"]}"><a href="#{h["slug"]}">{img(h, h["photos"][0], "(min-width: 60rem) 23vw, 60vw", base="../" if LANG == "sw" else "", eager=i < 2)}'
-        f'<span><b>{h["area"]}</b> {T(h["facts"][0])}</span></a></li>' for i, h in enumerate(HOMES))
+        f'<li class="door {h["slug"]}"><a href="#{h["slug"]}">{img(h, h["photos"][0 if i else 1], "(min-width: 60rem) 23vw, 60vw", base="../" if LANG == "sw" else "")}'
+        f'<span><b>{h["area"]}</b> {", ".join(T(f) for f in h["facts"][:2])}</span></a></li>' for i, h in enumerate(HOMES))
     homes = "".join(f"""
 <article class="home {h['slug']}{' last' if h is HOMES[-1] else ''}" id="{h['slug']}" data-tags="{' '.join(h['tags'])}">
   <div class="about">
@@ -424,8 +429,8 @@ def build_index():
     <p class="lead">{T(h['lead'])}</p>
     <ul class="facts">{''.join(f'<li>{T(f)}</li>' for f in h['facts'])}</ul>
     {price(h)}
-    <p>{rating(h)}</p>
-    <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a>{model_link(h, "../" if LANG == "sw" else "")}<a class="more" href="{h['slug']}/">{T("See the {name}", name=T(h["name"]))}</a>{save_button(h)}</p>
+    {rating(h, link=False)}
+    <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a><a class="more" href="{h['slug']}/">{T("See the {name}", name=T(h["name"]))}</a></p>
   </div>
   {strip(h, "../" if LANG == "sw" else "")}
 </article>""" for h in HOMES)
@@ -439,7 +444,9 @@ def build_index():
       <p>{T("Four furnished homes for short and long stays, each with its own kitchen. Stay a few nights or a few months.")}</p>
       <a class="btn" href="#book">{T("Check your dates")}</a>
     </div>
+    <a class="cover" href="{HOMES[0]["slug"]}/">{img(HOMES[0], HOMES[0]["photos"][0], "(min-width: 60rem) 50vw, 100vw", base="../" if LANG == "sw" else "", eager=True)}</a>
   </div>
+  <div class="quick">{date_form()}</div>
   <ul class="doors">{doors}</ul>
 </section>
 <section class="homes" id="homes">
@@ -473,7 +480,7 @@ def build_home(h):
     maps = lambda place: "https://www.google.com/maps/search/?api=1&amp;query=" + quote(place + ", Dar es Salaam")
     around = "".join(f'<li><a href="{maps(place)}" rel="noopener">{e(place)}</a></li>' for place in h["around"])
     others = "".join(
-        f'<li class="door {o["slug"]}"><a href="../{o["slug"]}/">{img(o, o["photos"][0], "(min-width: 60rem) 30vw, 60vw", assets)}<span><b>{o["area"]}</b> {T(o["facts"][0])}</span></a></li>'
+        f'<li class="door {o["slug"]}"><a href="../{o["slug"]}/">{img(o, o["photos"][0], "(min-width: 60rem) 30vw, 60vw", assets)}<span><b>{o["area"]}</b> {", ".join(T(f) for f in o["facts"][:2])}</span></a></li>'
         for o in HOMES if o is not h)
     body = f"""
 <article class="single {h['slug']}">
@@ -500,7 +507,7 @@ def build_home(h):
   <div id="gets">
     <h2>{T("What you get")}</h2>
     {grouped(h)}
-    <p>{rating(h)}</p>
+    {rating(h)}
   </div>
 </section>
 <section class="area" id="area">

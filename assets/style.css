@@ -12,6 +12,7 @@
   --nude: #e9cdbd;          /* Mikocheni */
   --mushroom: #d8c7bb;      /* Mbezi */
   --caramel: #dfc09d;       /* Tegeta */
+  --bar: 5rem;              /* header height on wide screens */
   --pad: clamp(1.25rem, 5vw, 5rem);
   --gap: clamp(3.5rem, 9vw, 7.5rem);
   --display: "Reem Kufi", "Century Gothic", sans-serif;
@@ -51,17 +52,20 @@ a { color: inherit; text-underline-offset: .2em; }
 .top nav a { text-decoration: none; padding: .5rem 0; }
 .top nav a:hover { text-decoration: underline; }
 
-.hero { background: linear-gradient(var(--blush) 35%, var(--page)); padding-top: clamp(2rem, 5vw, 4rem); }
-.intro { display: grid; gap: 1.25rem; padding: 0 var(--pad) clamp(2rem, 4vw, 3.5rem); }
-.hero h1 { font-size: clamp(2.9rem, 7.6vw, 6.75rem); line-height: .95; letter-spacing: -.01em; word-spacing: .08em; max-width: 10em; }
+.hero { background: linear-gradient(var(--blush) 35%, var(--page)); }
+.intro { display: grid; gap: 1.25rem; padding: 0 var(--pad) 2.5rem; }
+.hero h1 { font-size: clamp(2.9rem, 6.2vw, 5.75rem); line-height: .98; letter-spacing: -.01em; word-spacing: .08em; }
 .intro p { font-size: 1.15rem; max-width: 42ch; }
+.cover { order: -1; margin: 0 calc(var(--pad) * -1) .5rem; }
+.cover img { width: 100%; height: min(88vw, 46svh); object-fit: cover; object-position: 50% 58%; }
+.quick { display: none; }
 
-.doors { display: grid; grid-auto-flow: column; grid-auto-columns: min(60vw, 17rem); gap: .9rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--pad); padding: 0 var(--pad) .5rem; }
+.doors { display: grid; grid-auto-flow: column; grid-auto-columns: min(60vw, 17rem); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--pad); padding: 0 var(--pad) .5rem; }
 .door { scroll-snap-align: start; }
 .door a { display: block; color: var(--leaf); text-decoration: none; }
-.door img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 50%; background: var(--tone); }
-.door span { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .65rem; padding: .9rem .5rem .5rem; }
-.door b { font: 500 1.5rem/1.2 var(--display); }
+.door img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: .6rem; background: var(--tone); }
+.door span { display: block; padding: .75rem 0 .5rem; }
+.door b { display: block; font: 500 1.5rem/1.2 var(--display); }
 .door a:hover b { text-decoration: underline; text-underline-offset: .2em; }
 
 /* Find a home */
@@ -127,10 +131,10 @@ a { color: inherit; text-underline-offset: .2em; }
 .book { display: grid; gap: 2rem; margin: var(--gap) clamp(.75rem, 3vw, 3rem) 0; padding: clamp(2.5rem, 6vw, 5rem) clamp(1.25rem, 4vw, 4rem); border-radius: clamp(1.5rem, 4vw, 3rem); background: var(--leaf); color: var(--cream); scroll-margin-top: 1rem; }
 .area + .book { margin-top: 0; }
 .book h2 { margin-bottom: 1rem; }
-.book form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.book label { display: grid; gap: .35rem; font-weight: 600; min-width: 0; }
+form[data-wa] { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+form[data-wa] label { display: grid; gap: .35rem; font-weight: 600; min-width: 0; }
 .wide { grid-column: 1 / -1; }
-.book input, .book select { width: 100%; min-width: 0; min-height: 3.1rem; padding: .6rem .8rem; border: 0; border-radius: .4rem; background: #fff; color: var(--leaf); font: 400 1.0625rem/1.2 "Figtree", sans-serif; }
+form[data-wa] input, form[data-wa] select { width: 100%; min-width: 0; min-height: 3.1rem; padding: .6rem .8rem; border: 0; border-radius: .4rem; background: #fff; color: var(--leaf); font: 400 1.0625rem/1.2 "Figtree", sans-serif; }
 .book :focus-visible { outline-color: var(--caramel); }
 .total { grid-column: 1 / -1; margin: 0; }
 .error { grid-column: 1 / -1; margin: 0; color: var(--caramel); font-weight: 600; }
@@ -140,13 +144,14 @@ a { color: inherit; text-underline-offset: .2em; }
 .faq { display: grid; gap: 2rem; padding: var(--gap) var(--pad); }
 details { border-bottom: 1px solid rgb(23 56 43 / .25); }
 summary { cursor: pointer; font-weight: 600; font-size: 1.15rem; padding: 1.1rem 0; }
-.foot { background: linear-gradient(var(--page), var(--blush) 45%); display: grid; gap: 2rem; padding: clamp(4rem, 8vw, 7rem) var(--pad) 7rem; }
+.foot { background: linear-gradient(var(--page), var(--blush) 45%); display: grid; gap: 2rem; padding: clamp(4rem, 8vw, 7rem) var(--pad) 8rem; }
 .foot h2 { font-size: 1.75rem; margin-bottom: .5rem; }
 .foot h3 { font-size: 1.15rem; margin-bottom: .5rem; }
 .foot li a { display: inline-block; padding: .3rem 0; }
 
-.dock { position: fixed; z-index: 5; right: 1rem; bottom: 1rem; background: var(--clay); color: #fff; border: 2px solid #fff; border-radius: 99px; font-weight: 600; text-decoration: none; padding: .8rem 1.3rem; }
-.dock:hover { background: var(--clay-dark); }
+/* WhatsApp button: a bar along the bottom on phones, part of the header on wide screens. */
+.ask { position: fixed; z-index: 5; inset: auto 0 0; padding: .6rem var(--pad); background: var(--page); border-top: 1px solid rgb(23 56 43 / .15); }
+.dock { display: block; }
 
 .viewer { border: 0; padding: 1rem; margin: auto; max-width: 96vw; background: var(--leaf); color: var(--cream); }
 .viewer::backdrop { background: rgb(10 26 20 / .85); }
@@ -156,16 +161,42 @@ summary { cursor: pointer; font-weight: 600; font-size: 1.15rem; padding: 1.1rem
 .viewer button { background: none; border: 1px solid currentColor; border-radius: 99px; color: inherit; font: inherit; padding: .5rem 1.1rem; cursor: pointer; }
 
 @media (min-width: 60rem) {
-  .intro { grid-template-columns: 1.7fr 1fr; align-items: end; gap: 3rem; }
+  .intro { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; gap: 1.5rem 4rem; padding-block: 1rem 0; }
+  .intro h1 { align-self: end; }
+  .intro > div { padding-bottom: 5.5rem; }
+  .intro > div .btn { display: none; }
+  .cover { order: 0; grid-area: 1 / 2 / 3 / 3; margin: 0; }
+  .cover img { height: clamp(24rem, 62svh, 38rem); border-radius: 1rem; }
+  .quick { display: block; position: relative; margin: -3rem var(--pad) 3.5rem; padding: 1.25rem 1.5rem; border-radius: 1rem; background: var(--leaf); color: var(--cream); }
+  .quick form[data-wa] { grid-template-columns: 1.5fr 1fr 1fr minmax(max-content, .6fr) auto; align-items: end; }
+  .quick .wide { grid-column: auto; }
+  .quick label { white-space: nowrap; }
+  .quick .total, .quick .error { order: 1; }
+  .quick .btn { min-height: 3.1rem; }
+  .quick :focus-visible { outline-color: var(--caramel); }
   .doors { grid-auto-columns: 1fr; gap: 1.25rem; overflow: visible; }
   .home .about { display: grid; grid-template-columns: 1.25fr 1fr; column-gap: 3rem; align-items: start; }
   .home .about h3 { grid-row: 1 / 6; }
+  .top { position: sticky; top: 0; z-index: 5; height: var(--bar); padding-block: 0; }
+  .top nav { margin-inline: auto 1rem; }
+  .ask { position: static; padding: 0; background: none; border: 0; }
+  .dock { padding: .8rem 1.3rem; }
+  .jump { top: var(--bar); }
+  .home, .homes, .faq, .book { scroll-margin-top: var(--bar); }
+  #photos, #about, #gets, #area, .jump ~ .book { scroll-margin-top: calc(var(--bar) + 5rem); }
   .strip { grid-auto-columns: max(22rem, 27vw); }
   .detail { grid-template-columns: 1.5fr 1fr; gap: 5rem; }
   .area { grid-template-columns: 1fr 1.5fr; gap: 5rem; }
   .book { grid-template-columns: 1fr 1fr; gap: 5rem; }
   .faq { grid-template-columns: 1fr 1.7fr; gap: 4rem; }
   .foot { grid-template-columns: 2fr 1fr 1fr; padding-bottom: 4rem; }
+}
+/* Phones: each home opens with its photos, then the words. */
+@media (max-width: 59.99rem) {
+  .home { display: flex; flex-direction: column; }
+  .home[hidden] { display: none; }
+  .home .slides { order: -1; min-width: 0; margin-bottom: 1.75rem; }
+  .home .about { margin-bottom: 0; }
 }
 @media (max-width: 30rem) {
   .top nav a:nth-child(-n + 2) { display: none; }

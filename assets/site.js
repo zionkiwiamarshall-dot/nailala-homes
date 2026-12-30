@@ -3,8 +3,7 @@ const data = JSON.parse(document.querySelector("#data").textContent);
 const fill = (text, values) => text.replace(/{(\w+)}/g, (_, key) => values[key]);
 
 // Date form: checks the dates, then opens WhatsApp with the message written out.
-const form = document.querySelector("form[data-wa]");
-if (form) {
+document.querySelectorAll("form[data-wa]").forEach((form) => {
   const { from, to, home, guests } = form.elements;
   const error = form.querySelector(".error");
   const iso = (d) => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -34,7 +33,7 @@ if (form) {
     const text = fill(form.dataset.message, values);
     window.location.href = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`;
   });
-}
+});
 
 // Photo viewer: steps through the photos of the home that was opened.
 const viewer = document.querySelector(".viewer");
