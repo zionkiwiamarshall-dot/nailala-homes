@@ -11,6 +11,14 @@ document.querySelectorAll("form[data-wa]").forEach((form) => {
   from.min = to.min = iso(new Date());
   from.addEventListener("change", () => { to.min = from.value || from.min; });
 
+  // iPhones and iPads leave empty date boxes blank, so say what goes there.
+  [from, to].forEach((input) => {
+    input.after(Object.assign(document.createElement("span"), { className: "hint", textContent: form.dataset.hint, ariaHidden: "true" }));
+    const mark = () => input.classList.toggle("empty", !input.value);
+    ["input", "change"].forEach((type) => input.addEventListener(type, mark));
+    mark();
+  });
+
   // Shows a running total for homes that have a nightly rate.
   const total = form.querySelector(".total");
   form.addEventListener("input", () => {
@@ -123,6 +131,11 @@ if (hero) {
   hold.addEventListener("click", () => { playing = !playing; label(); });
   face(0);
   label();
+  const load = () => views.slice(1).forEach((view) => {
+    if (view.dataset.srcset) { view.sizes = "100vw"; view.srcset = view.dataset.srcset; }
+    view.src = view.dataset.src;
+  });
+  document.readyState === "complete" ? load() : addEventListener("load", load);
   setInterval(() => {
     const next = views[(turn + 1) % views.length];
     const busy = hero.querySelector(".intro").contains(document.activeElement);
@@ -158,15 +171,7 @@ if (finder) {
     chip.setAttribute("aria-pressed", chip.getAttribute("aria-pressed") !== "true");
     const wanted = chips.filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.tag);
     const shown = homes.filter((h) => wanted.every((tag) => h.dataset.tags.split(" ").includes(tag)));
-    // Each home fades out of the one above it, so work that out again.
-    let above = "var(--page)";
-    homes.forEach((h) => {
-      h.hidden = !shown.includes(h);
-      h.classList.toggle("last", h === shown.at(-1));
-      if (h.hidden) return;
-      h.style.setProperty("--from", above);
-      above = getComputedStyle(h).getPropertyValue("--tone");
-    });
+    homes.forEach((h) => { h.hidden = !shown.includes(h); });
     found.textContent = !wanted.length ? "" : shown.length ? fill(data.match, { n: shown.length }) : data.none;
   });
 }

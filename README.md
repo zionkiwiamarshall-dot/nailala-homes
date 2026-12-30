@@ -8,6 +8,7 @@ It is a plain static site, so it runs on GitHub Pages, Railway, Netlify or any w
 
 English text, phone numbers, homes and photos are in `build.py`. Swahili text is in `swahili.py`. Edit them, then run:
 
+    pip install pillow   (once)
     python3 build.py
 
 That rewrites the English pages, the Swahili pages in `sw/`, `sitemap.xml` and `robots.txt`. Do not edit those by hand.

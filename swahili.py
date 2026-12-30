@@ -10,6 +10,7 @@ SW = {
     "Questions": "Maswali",
     "Our homes": "Nyumba zetu",
     "Contact": "Mawasiliano",
+    "Add date": "Chagua tarehe",
     "Which home?": "Nyumba ipi?",
     "Chat on WhatsApp": "Tuandikie WhatsApp",
     "Check your dates": "Uliza nafasi",

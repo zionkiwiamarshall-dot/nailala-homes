@@ -4,12 +4,16 @@
 Writes the English pages, the Swahili pages in sw/, sitemap.xml and robots.txt.
 Swahili text is in swahili.py.
 """
+import base64
 import hashlib
+import io
 import json
 from datetime import date
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
+
+from PIL import Image
 
 from swahili import SW
 
@@ -228,15 +232,29 @@ def photo_url(home, p, width, base=""):
     return f"{CDN}{home['id']}/original/{p[0]}.jpeg?im_w={width}"
 
 
-def img(home, p, sizes, base="", eager=False):
+def blur(p):
+    """A tiny blurred copy written into the page, shown until the real photo arrives."""
+    if "/" not in p[0]:
+        return ""
+    out = io.BytesIO()
+    small = Image.open(ROOT / p[0]).convert("RGB").resize((12, 16), Image.LANCZOS)
+    small.save(out, "WEBP", quality=40)
+    return f' style="background-image:url(data:image/webp;base64,{base64.b64encode(out.getvalue()).decode()})"'
+
+
+def img(home, p, sizes, base="", eager=False, wait=False):
     srcset = ""
     if "/" not in p[0]:
         srcset = ' srcset="' + ", ".join(f"{e(photo_url(home, p, w))} {w}w" for w in (480, 720, 960, 1200)) + f'" sizes="{sizes}"'
     elif (ROOT / p[0].replace(".jpg", "-480.jpg")).exists():
         srcset = f' srcset="{photo_url(home, p, 480, base)} 480w, {photo_url(home, p, 1200, base)} {p[1]}w" sizes="{sizes}"'
-    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    # wait: site.js loads it once the page is ready, so it never holds up the photos on screen.
+    if wait:
+        srcset = srcset.replace(" srcset=", " data-srcset=")
+        return f'<img data-src="{e(photo_url(home, p, 720, base))}"{srcset} width="{p[1]}" height="{p[2]}" alt=""{blur(p)}>'
+    load = {True: 'fetchpriority="high"', None: "", False: 'loading="lazy"'}[eager]
     return (f'<img src="{e(photo_url(home, p, 720, base))}"{srcset} width="{p[1]}" height="{p[2]}" '
-            f'alt="{e(T(p[3]))}, {e(home["area"])}, Dar es Salaam" {load} decoding="async">')
+            f'alt="{e(T(p[3]))}, {e(home["area"])}, Dar es Salaam" {load}{blur(p)}>')
 
 
 def price(home):
@@ -394,7 +412,7 @@ def page(*, title, meta, path, base, body, image, schema, front=False):
 
 def date_form(selected=""):
     opts = "".join(f'<option data-slug="{h["slug"]}" value="{T(h["name"])}"{" selected" if h["slug"] == selected else ""}>{cap(T(h["name"]))}</option>' for h in HOMES)
-    return f"""<form data-wa="{WHATSAPP}" data-error="{e(T('Choose a leaving date after your arrival date.'))}" data-any="{e(T('a home in Dar es Salaam'))}" data-the="{'the ' if LANG == 'en' else ''}"
+    return f"""<form data-wa="{WHATSAPP}" data-error="{e(T('Choose a leaving date after your arrival date.'))}" data-any="{e(T('a home in Dar es Salaam'))}" data-hint="{T("Add date")}" data-the="{'the ' if LANG == 'en' else ''}"
     data-message="{e(T("Hello Nailala Homes, I'd like to stay at {place} from {from} to {to}. Guests: {guests}. Is it available, and what is the price?"))}">
     <label class="wide">{T("Home")}<select name="home"><option value="">{T("Not sure yet")}</option>{opts}</select></label>
     <label>{T("Arriving")}<input type="date" name="from" required></label>
@@ -420,7 +438,7 @@ def enquiry(selected=""):
 # ---------------------------------------------------------------- pages
 def build_index():
     doors = "".join(
-        f'<li class="door {h["slug"]}"><a href="#{h["slug"]}">{img(h, h["photos"][0 if i else 1], "(min-width: 60rem) 23vw, 60vw", base="../" if LANG == "sw" else "")}'
+        f'<li class="door {h["slug"]}"><a href="#{h["slug"]}">{img(h, h["photos"][0 if i else 1], "(min-width: 60rem) 23vw, 60vw", base="../" if LANG == "sw" else "", eager=None)}'
         f'<span><b>{h["area"]}</b> {", ".join(T(f) for f in h["facts"][:2])}</span></a></li>' for i, h in enumerate(HOMES))
     homes = "".join(f"""
 <article class="home {h['slug']}{' last' if h is HOMES[-1] else ''}" id="{h['slug']}" data-tags="{' '.join(h['tags'])}">
@@ -437,7 +455,7 @@ def build_index():
     chips = "".join(f'<button type="button" aria-pressed="false" data-tag="{tag}">{T(label)}</button>' for tag, label in FILTERS)
     faq = "".join(f"<details><summary>{e(T(q))}</summary><p>{e(T(a))}</p></details>" for q, a in FAQ)
     root = "../" if LANG == "sw" else ""
-    views = "".join(img(h, h["photos"][0], "100vw", base=root, eager=i == 0) for i, h in enumerate(HOMES))
+    views = "".join(img(h, h["photos"][0], "100vw", base=root, eager=True, wait=i > 0) for i, h in enumerate(HOMES))
     captions = "".join(
         f'<a href="{h["slug"]}/"><b>{cap(T(h["name"]))}</b><span>{", ".join(T(f) for f in h["facts"][:2])}</span>'
         f'{"<span>" + T("${rate} per night", rate=h["rate"]) + "</span>" if h.get("rate") else ""}</a>' for h in HOMES)
