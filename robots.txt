@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zionkiwiamarshall-dot.github.io/nailala-homes/sitemap.xml
+Sitemap: https://nailalahomes.com/sitemap.xml

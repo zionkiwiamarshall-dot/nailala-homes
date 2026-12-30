@@ -21,8 +21,8 @@ from swahili import SW
 ROOT = Path(__file__).parent
 
 # ---------------------------------------------------------------- settings
-# Change SITE when the site moves to its own domain. Keep the trailing slash.
-SITE = "https://zionkiwiamarshall-dot.github.io/nailala-homes/"
+# The site address, also held in the CNAME file. Keep the trailing slash.
+SITE = "https://nailalahomes.com/"
 WHATSAPP = "255712030558"
 PHONES = [("+255712030558", "+255 712 030 558"), ("+255765307217", "+255 765 307 217")]
 INSTAGRAM = "https://www.instagram.com/nailala.homes/"
