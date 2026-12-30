@@ -510,9 +510,9 @@ def build_index():
 <section class="hero">
   <div class="views" aria-hidden="true">{views}</div>
   <div class="intro">
-    <h1>{T("Sleep well in Dar es Salaam")}</h1>
+    <h1>{" ".join(f"<span>{part}</span>" for part in re.split(r"(?<=[.]) ", T("Rest easy. Your home in Dar")))}</h1>
     <div>
-      <p>{T("Four furnished homes for short and long stays, each with its own kitchen. Stay a few nights or a few months.")}</p>
+      <p>{T("Four furnished homes in Dar es Salaam for short and long stays, each with its own kitchen. Stay a few nights or a few months.")}</p>
     </div>
     <form class="find" action="#book">
       <select name="home" aria-label="{T("Home")}"><option value="">{T("Which home?")}</option>{options}</select>
