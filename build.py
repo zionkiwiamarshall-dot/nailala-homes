@@ -26,32 +26,45 @@ RATINGS_DATE = "December 2026"
 CDN = "https://a0.muscache.com/im/pictures/hosting/Hosting-"
 
 # Each photo is (file, width, height, description). To use your own files, put
-# them in the photos/ folder and write "photos/kawe-1.jpg" as the file. A smaller
-# "photos/kawe-1-480.jpg", if there is one, is used on phones.
+# them in the photos/ folder and write "photos/tegeta-1.jpg" as the file. A smaller
+# "photos/tegeta-1-480.jpg", if there is one, is used on phones.
 HOMES = [
     {
-        "tags": ["pool", "beach", "pets"],
-        "around": ["Kawe Beach", "Mbezi Beach", "Msasani Bay"],
-        "slug": "kawe", "area": "Kawe", "kind": "Apartment",
-        "name": "Kawe beach apartment",
-        "title": "Kawe Beach Apartment, Dar es Salaam | Short Stay with Pool",
-        "meta": "Furnished one-bedroom apartment near Kawe Beach, Dar es Salaam. Shared pool, wifi, air conditioning and parking. Short and long stays. Book on WhatsApp.",
-        "lead": "A one-bedroom apartment a few steps from the beach, with a shared pool.",
+        # Guest numbers, price, wifi and air conditioning are left out until the owner confirms them.
+        "tags": ["garden"],
+        "around": ["Mbezi Beach", "Kunduchi Beach", "Shoppers Plaza Mbezi"],
+        "slug": "mbezi-beach", "area": "Mbezi Beach", "kind": "House",
+        "name": "Mbezi Beach dome house",
+        "title": "Mbezi Beach House, Dar es Salaam | Furnished 2-Bedroom Stay",
+        "meta": "Furnished two-bedroom house in Mbezi Beach, Dar es Salaam, with a blue dome, a garden, an open kitchen and two bathrooms. Ask for dates on WhatsApp.",
+        "lead": "A house with a blue dome, a round bedroom and a garden to sit in.",
         "body": [
-            "This is the smallest of our homes and the closest to the sea. It sits in a secure compound with five other homes, and guests share the outdoor pool.",
-            "It suits one person or a couple who want a beach base in Dar es Salaam with a kitchen and a desk of their own.",
+            "The living room opens onto the garden through a wall of glass doors. It runs into an open kitchen with a stone-topped island, gas hob, microwave, small fridge and washing machine.",
+            "One bedroom sits under the dome, with curved walls and a row of paintings above the bed. There is a second bedroom, and two bathrooms with blue patterned tiles. Outside, woven chairs are set out on the grass near a big shade tree.",
         ],
-        "nearby": "Kawe is on the coast north of the city centre, between Mikocheni and Mbezi Beach.",
-        "facts": ["Sleeps 2", "1 bedroom", "1 bathroom"], "sleeps": 2, "beds": 1, "baths": 1,
-        "amenities": ["Shared pool", "Close to the beach", "Wifi", "Air conditioning", "Kitchen", "Desk", "TV", "Washing machine", "Free parking", "Pets welcome"],
-        "rating": ("5.0", 4), "airbnb": "https://www.airbnb.com/rooms/1142693308114653457",
-        "id": "1142693308114653457",
+        "nearby": "Mbezi Beach is on the coast, north of the city centre.",
+        "facts": ["2 bedrooms", "2 bathrooms", "Garden seating"], "sleeps": None, "beds": 2, "baths": 2,
+        "amenities": ["Garden seating", "Kitchen", "Washing machine", "TV"],
         "photos": [
-            ("e8f02c0c-29f6-4a6d-b9d1-80d8a20f8a82", 720, 961, "Living room with a cream sofa, woven rug and tall curtained window"),
-            ("17037ae3-ba25-4a47-a198-4f6955099bc6", 720, 1121, "Shared outdoor swimming pool under a blue sky"),
-            ("0e0b90e9-2c3b-4b72-826b-fbbd1cfa0d67", 720, 960, "Bedroom with white linen, ceiling fan and soft window light"),
-            ("59a7ca31-3882-427e-86fd-8e18a640ec19", 720, 960, "Wooden dining table for two beneath a wall-mounted TV"),
-            ("104fe46b-ea50-47f6-8c48-26356c3289c7", 720, 960, "Path beside the apartment lined with potted plants"),
+            ("photos/mbezi-beach-1.jpg", 804, 1080, "Cream house with a blue dome and blue roof, with woven chairs on the grass"),
+            ("photos/mbezi-beach-2.jpg", 804, 1080, "Living room with a grey sofa, woven wall baskets and round glass tables"),
+            ("photos/mbezi-beach-3.jpg", 804, 1080, "Living room with glass doors open to the garden and a large round rug"),
+            ("photos/mbezi-beach-4.jpg", 804, 1080, "Two cane chairs in front of tall net curtains"),
+            ("photos/mbezi-beach-5.jpg", 804, 1080, "Living room with a wall-mounted TV and a brass lantern"),
+            ("photos/mbezi-beach-6.jpg", 804, 1080, "Open kitchen with a white island, wooden shelves and washing machine"),
+            ("photos/mbezi-beach-7.jpg", 804, 1080, "Kitchen island with a stone top and patterned white base"),
+            ("photos/mbezi-beach-8.jpg", 804, 1080, "Kitchen sink, dish rack and washing machine under a wooden shelf"),
+            ("photos/mbezi-beach-9.jpg", 804, 1080, "Plates and bowls on a wooden shelf above the kitchen sink"),
+            ("photos/mbezi-beach-10.jpg", 804, 1080, "Round bedroom with a double bed, yellow lamp and garden windows"),
+            ("photos/mbezi-beach-11.jpg", 804, 1080, "Double bed with patterned orange cushions under a row of paintings"),
+            ("photos/mbezi-beach-12.jpg", 804, 1080, "Seven tall paintings above a wooden headboard"),
+            ("photos/mbezi-beach-13.jpg", 804, 1080, "White open wardrobe with fresh linen beside the bedroom window"),
+            ("photos/mbezi-beach-14.jpg", 804, 1080, "Yellow lamp on a wooden bedside table"),
+            ("photos/mbezi-beach-15.jpg", 804, 1080, "Second bedroom with a wooden bed, teal cushion and bedside lamp"),
+            ("photos/mbezi-beach-16.jpg", 804, 1080, "Bathroom with blue patterned tiles and a carved wooden washstand"),
+            ("photos/mbezi-beach-17.jpg", 804, 1080, "Bathroom with a walk-in shower and blue patterned tiles"),
+            ("photos/mbezi-beach-18.jpg", 804, 1080, "Blue dome seen past a big shade tree and potted palms"),
+            ("photos/mbezi-beach-19.jpg", 804, 1080, "Front of the house with tall glass doors and a paved garden path"),
         ],
     },
     {
@@ -141,19 +154,19 @@ HOMES = [
 ]
 
 FAQ = [
-    ("Where can I stay in Dar es Salaam with Nailala Homes?", "We have furnished homes in four areas: Kawe, Mikocheni, Mbezi and Tegeta. All are north of the city centre, towards the coast."),
+    ("Where can I stay in Dar es Salaam with Nailala Homes?", "We have furnished homes in four areas: Mikocheni, Mbezi Beach, Mbezi and Tegeta. All are north of the city centre, towards the coast."),
     ("Is Nailala Homes a B&B?", "Not quite. You get a whole home with its own kitchen, rather than a room with breakfast. It suits you if you want more space and privacy than a B&B or hotel."),
     ("Can I rent for a month or longer?", "Yes. We take short stays and long-term rentals. Tell us your dates on WhatsApp and we will send you a rate for the full stay."),
     ("How does electricity work?", "Homes here use prepaid meters. We load 10 units for each day of your stay, so a 10-day booking starts with 100 units. If you use more, you top up, and instructions are in the home."),
-    ("Which home should I choose?", "Kawe for the pool and the beach. Mikocheni for work and a central base. Mbezi for a quiet house with backup power. Tegeta for families and groups who want a garden."),
+    ("Which home should I choose?", "Mbezi Beach for a house with character and a garden to sit in. Mikocheni for work and a central base. Mbezi for a quiet house with backup power. Tegeta for families and groups who want a garden."),
     ("How do I book?", "Send us your dates on WhatsApp. We confirm whether the home is free, give you the price and agree the details with you directly. There is no payment on this website."),
 ]
 
 
 # What guests can filter by. The first word matches "tags" on each home.
-FILTERS = [("pool", "Pool"), ("beach", "Close to the beach"), ("central", "Central, good for work"), ("garden", "Private garden"),
+FILTERS = [("central", "Central, good for work"), ("garden", "Private garden"),
            ("power", "Backup power"), ("pets", "Pets welcome"), ("four", "Sleeps 4 or more")]
-OUTSIDE = {"Shared pool", "Close to the beach", "Garden and patio", "Large garden", "Outdoor grill", "Free parking"}
+OUTSIDE = {"Garden seating", "Garden and patio", "Large garden", "Outdoor grill", "Free parking"}
 GOOD_TO_KNOW = {"Pets welcome", "Cot on request", "Backup generator", "24-hour security"}
 
 
@@ -232,6 +245,8 @@ def strip(home, base=""):
 
 
 def rating(home):
+    if "rating" not in home:
+        return ""
     score, n = home["rating"]
     return f'<a class="rating" href="{home["airbnb"]}" rel="noopener">{T("Rated {score} out of 5 by {n} Airbnb guests", score=score, n=n)}</a>'
 
@@ -278,7 +293,7 @@ def ld(data):
 
 BUSINESS = {
     "@type": "LodgingBusiness", "@id": SITE + "#business", "name": "Nailala Homes", "url": SITE,
-    "description": "Furnished homes for short and long stays in Kawe, Mikocheni, Mbezi and Tegeta, Dar es Salaam.",
+    "description": "Furnished homes for short and long stays in Mikocheni, Mbezi Beach, Mbezi and Tegeta, Dar es Salaam.",
     "telephone": [p[0] for p in PHONES], "sameAs": [INSTAGRAM],
     "image": [photo_url(h, h["photos"][0], 1200, SITE) for h in HOMES],
     "address": {"@type": "PostalAddress", "addressLocality": "Dar es Salaam", "addressCountry": "TZ"},
@@ -403,14 +418,14 @@ def build_index():
   <div class="intro">
     <h1>{T("Sleep well in Dar es Salaam")}</h1>
     <div>
-      <p>{T("Four furnished homes for short and long stays, each with its own kitchen, wifi and air conditioning. Stay a few nights or a few months.")}</p>
+      <p>{T("Four furnished homes for short and long stays, each with its own kitchen. Stay a few nights or a few months.")}</p>
       <a class="btn" href="#book">{T("Check your dates")}</a>
     </div>
   </div>
   <ul class="doors">{doors}</ul>
 </section>
 <section class="homes" id="homes">
-  <h2>{T("Places to stay in Kawe, Mikocheni, Mbezi and Tegeta")}</h2>
+  <h2>{T("Places to stay in Mikocheni, Mbezi Beach, Mbezi and Tegeta")}</h2>
   <div class="finder" hidden>
     <p id="finder-label">{T("What matters most for your stay?")}</p>
     <div role="group" aria-labelledby="finder-label">{chips}</div>
@@ -430,8 +445,8 @@ def build_index():
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": T(q), "acceptedAnswer": {"@type": "Answer", "text": T(a)}} for q, a in FAQ]},
     ]
     return page(title=T("Nailala Homes | Furnished Places to Stay in Dar es Salaam"),
-                meta=T("Furnished holiday homes and apartments in Dar es Salaam, Tanzania. Short and long stays in Kawe, Mikocheni, Mbezi and Tegeta. Check dates on WhatsApp."),
-                path="", base="", body=body, image=photo_url(HOMES[3], HOMES[3]["photos"][1], 1200, SITE), schema=schema)
+                meta=T("Furnished holiday homes and apartments in Dar es Salaam, Tanzania. Short and long stays in Mikocheni, Mbezi Beach, Mbezi and Tegeta. Check dates on WhatsApp."),
+                path="", base="", body=body, image=photo_url(HOMES[-1], HOMES[-1]["photos"][1], 1200, SITE), schema=schema)
 
 
 def build_home(h):
@@ -493,9 +508,10 @@ def build_home(h):
         "@type": h["kind"], "@id": url + "#home", "name": f"{cap(T(h['name']))}, Dar es Salaam", "url": url, "description": T(h["meta"]),
         "image": [photo_url(h, p, 1200, SITE) for p in h["photos"]],
         "address": {"@type": "PostalAddress", "streetAddress": h["area"], "addressLocality": "Dar es Salaam", "addressCountry": "TZ"},
-        "occupancy": {"@type": "QuantitativeValue", "maxValue": h["sleeps"]},
         "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": T(a), "value": True} for a in h["amenities"]],
     }
+    if h["sleeps"]:
+        place["occupancy"] = {"@type": "QuantitativeValue", "maxValue": h["sleeps"]}
     if h["beds"]:
         place["numberOfBedrooms"] = h["beds"]
         place["numberOfBathroomsTotal"] = h["baths"]
@@ -518,6 +534,11 @@ if __name__ == "__main__":
         for h in HOMES:
             (folder / h["slug"]).mkdir(exist_ok=True)
             (folder / h["slug"] / "index.html").write_text(build_home(h), encoding="utf-8")
+    # Homes no longer let: old links go to the front page.
+    for gone in ("kawe",):
+        for pre in ("", "sw/"):
+            to = SITE + pre
+            (ROOT / pre / gone / "index.html").write_text(f'<!doctype html><html lang="{"sw" if pre else "en"}"><meta charset="utf-8"><title>Nailala Homes</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url={to}"><link rel="canonical" href="{to}"><a href="{to}">Nailala Homes</a></html>\n', encoding="utf-8")
     today = date.today().isoformat()
     urls = ""
     for p in paths:

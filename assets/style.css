@@ -8,7 +8,7 @@
   --page: #fdf9f5;          /* warm white */
   --clay: #8a4b38;          /* buttons */
   --clay-dark: #6c3829;
-  --sand: #ecdfcf;          /* Kawe */
+  --sand: #ecdfcf;          /* Mbezi Beach */
   --nude: #e9cdbd;          /* Mikocheni */
   --mushroom: #d8c7bb;      /* Mbezi */
   --caramel: #dfc09d;       /* Tegeta */
@@ -17,7 +17,7 @@
   --display: "Reem Kufi", "Century Gothic", sans-serif;
 }
 /* --from is the shade above, so each section fades out of the one before it. */
-.kawe { --tone: var(--sand); --from: var(--page); }
+.mbezi-beach { --tone: var(--sand); --from: var(--page); }
 .mikocheni { --tone: var(--nude); --from: var(--sand); }
 .mbezi { --tone: var(--mushroom); --from: var(--nude); }
 .tegeta { --tone: var(--caramel); --from: var(--mushroom); }

@@ -1,6 +1,6 @@
 # Nailala Homes
 
-Website for Nailala Homes: furnished short and long stays in Kawe, Mikocheni, Mbezi and Tegeta, Dar es Salaam.
+Website for Nailala Homes: furnished short and long stays in Mikocheni, Mbezi Beach, Mbezi and Tegeta, Dar es Salaam.
 
 It is a plain static site, so it runs on GitHub Pages, Railway, Netlify or any web host.
 
