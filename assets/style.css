@@ -3,7 +3,8 @@
 
 :root {
   --leaf: #17382b;          /* logo green */
-  --blush: #faeee8;         /* logo background */
+  --blush: #f5e5db;         /* top of every page */
+  --cream: #faeee8;         /* text on green */
   --page: #fdf9f5;          /* warm white */
   --clay: #8a4b38;          /* buttons */
   --clay-dark: #6c3829;
@@ -15,10 +16,11 @@
   --gap: clamp(3.5rem, 9vw, 7.5rem);
   --display: "Reem Kufi", "Century Gothic", sans-serif;
 }
-.kawe { --tone: var(--sand); }
-.mikocheni { --tone: var(--nude); }
-.mbezi { --tone: var(--mushroom); }
-.tegeta { --tone: var(--caramel); }
+/* --from is the shade above, so each section fades out of the one before it. */
+.kawe { --tone: var(--sand); --from: var(--page); }
+.mikocheni { --tone: var(--nude); --from: var(--sand); }
+.mbezi { --tone: var(--mushroom); --from: var(--nude); }
+.tegeta { --tone: var(--caramel); --from: var(--mushroom); }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -37,7 +39,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .btn:hover { background: var(--clay-dark); }
 
 /* Header and hero */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem var(--pad); background: var(--leaf); color: var(--blush); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem var(--pad); background: var(--blush); }
 .logo { position: relative; font: 500 1.6rem/1 var(--display); text-decoration: none; }
 .logo small { display: block; font: 500 .85rem/1 "Figtree", sans-serif; margin-top: .3rem; }
 .zzz { position: absolute; left: 100%; top: -.35rem; white-space: nowrap; }
@@ -48,7 +50,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .top nav a { text-decoration: none; padding: .5rem 0; }
 .top nav a:hover { text-decoration: underline; }
 
-.hero { background: linear-gradient(var(--leaf) 72%, var(--page) 72%); color: var(--blush); padding-top: clamp(2rem, 5vw, 4rem); }
+.hero { background: linear-gradient(var(--blush) 35%, var(--page)); padding-top: clamp(2rem, 5vw, 4rem); }
 .intro { display: grid; gap: 1.25rem; padding: 0 var(--pad) clamp(2rem, 4vw, 3.5rem); }
 .hero h1 { font-size: clamp(2.9rem, 7.6vw, 6.75rem); line-height: .95; letter-spacing: -.01em; word-spacing: .08em; max-width: 10em; }
 .intro p { font-size: 1.15rem; max-width: 42ch; }
@@ -64,7 +66,10 @@ a { color: inherit; text-underline-offset: .2em; }
 /* Homes */
 .homes { padding-top: var(--gap); }
 .homes > h2 { padding: 0 var(--pad); max-width: 17em; margin-bottom: clamp(2rem, 4vw, 3rem); }
-.home, .single { background: var(--tone); padding: clamp(2.5rem, 6vw, 5rem) 0; scroll-margin-top: 0; }
+.home, .single { padding: clamp(3rem, 7vw, 6rem) 0; }
+.home { background: linear-gradient(var(--from), var(--tone) 55%); }
+.home.tegeta { background: linear-gradient(var(--from), var(--tone) 45%, var(--tone) 60%, var(--page)); }
+.single { background: linear-gradient(var(--blush), var(--tone) 40%, var(--tone) 55%, var(--page)); }
 .about { padding: 0 var(--pad); margin-bottom: 2rem; }
 .home h3 { font-size: clamp(2.1rem, 5vw, 3.75rem); margin-bottom: .75rem; }
 .single h1 { font-size: clamp(2.4rem, 6.2vw, 5rem); max-width: 11em; margin-bottom: 1rem; }
@@ -76,7 +81,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .crumb { font-size: .95rem; }
 .strip { display: grid; grid-auto-flow: column; grid-auto-columns: min(62vw, 18rem); gap: .6rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: var(--pad); padding: 4px var(--pad) .75rem; }
 .strip li { scroll-snap-align: start; }
-.shot { display: block; width: 100%; padding: 0; border: 0; background: rgb(23 56 43 / .12); cursor: zoom-in; }
+.shot { display: block; width: 100%; padding: 0; border: 0; background: rgb(23 56 43 / .08); border-radius: .6rem; overflow: hidden; cursor: zoom-in; }
 .shot img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
 .note { padding: 1.25rem var(--pad) 0; margin: 0; font-size: .95rem; }
 
@@ -89,7 +94,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .others h2 { padding: var(--gap) var(--pad) 2rem; }
 
 /* Booking */
-.book { display: grid; gap: 2rem; margin-top: var(--gap); padding: clamp(3rem, 7vw, 6rem) var(--pad); background: var(--leaf); color: var(--blush); scroll-margin-top: 0; }
+.book { display: grid; gap: 2rem; margin: var(--gap) clamp(.75rem, 3vw, 3rem) 0; padding: clamp(2.5rem, 6vw, 5rem) clamp(1.25rem, 4vw, 4rem); border-radius: clamp(1.5rem, 4vw, 3rem); background: var(--leaf); color: var(--cream); scroll-margin-top: 1rem; }
 .detail + .book { margin-top: 0; }
 .book h2 { margin-bottom: 1rem; }
 .book form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -104,7 +109,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .faq { display: grid; gap: 2rem; padding: var(--gap) var(--pad); }
 details { border-bottom: 1px solid rgb(23 56 43 / .25); }
 summary { cursor: pointer; font-weight: 600; font-size: 1.15rem; padding: 1.1rem 0; }
-.foot { display: grid; gap: 2rem; padding: 3.5rem var(--pad) 7rem; }
+.foot { background: linear-gradient(var(--page), var(--blush) 45%); display: grid; gap: 2rem; padding: clamp(4rem, 8vw, 7rem) var(--pad) 7rem; }
 .foot h2 { font-size: 1.75rem; margin-bottom: .5rem; }
 .foot h3 { font-size: 1.15rem; margin-bottom: .5rem; }
 .foot li a { display: inline-block; padding: .3rem 0; }
@@ -112,7 +117,7 @@ summary { cursor: pointer; font-weight: 600; font-size: 1.15rem; padding: 1.1rem
 .dock { position: fixed; z-index: 5; right: 1rem; bottom: 1rem; background: var(--clay); color: #fff; border: 2px solid #fff; border-radius: 99px; font-weight: 600; text-decoration: none; padding: .8rem 1.3rem; }
 .dock:hover { background: var(--clay-dark); }
 
-.viewer { border: 0; padding: 1rem; margin: auto; max-width: 96vw; background: var(--leaf); color: var(--blush); }
+.viewer { border: 0; padding: 1rem; margin: auto; max-width: 96vw; background: var(--leaf); color: var(--cream); }
 .viewer::backdrop { background: rgb(10 26 20 / .85); }
 .viewer img { max-height: 74vh; width: auto; margin: 0 auto; }
 .viewer p { margin: .75rem auto; text-align: center; }

@@ -241,7 +241,7 @@ def page(*, title, meta, path, base, body, image, schema):
 <link rel="alternate" hreflang="sw" href="{swahili}">
 <link rel="alternate" hreflang="x-default" href="{english}">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#17382b">
+<meta name="theme-color" content="#f5e5db">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nailala Homes">
 <meta property="og:title" content="{e(title)}">
