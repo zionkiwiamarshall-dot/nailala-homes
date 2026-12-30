@@ -42,6 +42,9 @@ SW = {
     # Home page
     "Nailala Homes | Furnished Places to Stay in Dar es Salaam": "Nailala Homes | Nyumba za Kupanga Dar es Salaam zenye Samani",
     "Furnished holiday homes and apartments in Dar es Salaam, Tanzania. Short and long stays in Mikocheni, Mbezi Beach, Mbezi and Tegeta. Check dates on WhatsApp.": "Nyumba na apatimenti zenye samani za kupanga Dar es Salaam, kwa muda mfupi au mrefu. Mikocheni, Mbezi Beach, Mbezi na Tegeta. Uliza nafasi kwa WhatsApp.",
+    "Dar es Salaam coast": "Pwani ya Dar es Salaam",
+    "See our four homes": "Tazama nyumba zetu nne",
+    "Boats on turquoise water seen past bougainvillea and palms": "Boti kwenye maji ya bahari yenye rangi ya feruzi, mbele ya maua na mimea",
     "Rest easy. You’re home in Dar.": "Pumzika. Uko nyumbani Dar.",
     "Beautifully furnished homes for every reason to stay.": "Nyumba zenye samani nzuri, kwa kila sababu ya kukaa.",
     "Places to stay in Mikocheni, Mbezi Beach, Mbezi and Tegeta": "Nyumba za kupanga Mikocheni, Mbezi Beach, Mbezi na Tegeta",

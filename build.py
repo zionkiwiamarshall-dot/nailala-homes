@@ -277,7 +277,7 @@ def img(home, p, sizes, base="", eager=False, wait=False):
         files = [(light(p, 480), 480), (light(p), p[1])]
         # A sharper, larger copy for the opening photos on big screens.
         large = ROOT / p[0].replace(".jpg", "-large.webp")
-        if sizes == "100vw" and large.exists():
+        if sizes.endswith("100vw") and large.exists():
             files.append(("photos/" + large.name, Image.open(large).width))
         srcset = ' srcset="' + ", ".join(f"{base}{f} {w}w" for f, w in files) + f'" sizes="{sizes}"'
     # wait: site.js loads it once the page is ready, so it never holds up the photos on screen.
@@ -286,7 +286,7 @@ def img(home, p, sizes, base="", eager=False, wait=False):
         return f'<img data-src="{e(src)}"{srcset} width="{p[1]}" height="{p[2]}" alt=""{blur(p)}>'
     load = {True: 'fetchpriority="high"', None: "", False: 'loading="lazy"'}[eager]
     return (f'<img src="{e(src)}"{srcset} width="{p[1]}" height="{p[2]}" '
-            f'alt="{e(T(p[3]))}, {e(home["area"])}, Dar es Salaam" {load}{blur(p)}>')
+            f'alt="{e(", ".join(filter(None, (T(p[3]), home["area"], "Dar es Salaam"))))}" {load}{blur(p)}>')
 
 
 def shillings(home):
@@ -481,6 +481,24 @@ def enquiry(selected=""):
 
 
 # ---------------------------------------------------------------- pages
+COAST = ("photos/coast.jpg", 1200, 664, "Boats on turquoise water seen past bougainvillea and palms")
+
+
+def slides():
+    """The opening slideshow: (home, photo, where to crop on wide screens). The coast photo belongs to no home, so it shows no price."""
+    mikocheni = next(h for h in HOMES if h["slug"] == "mikocheni")
+    first = [(None, COAST, 50), (mikocheni, mikocheni["photos"][1], 12)]
+    return first + [(h, h["photos"][0], 32 if h["slug"] == "mbezi-beach" else 58) for h in HOMES]
+
+
+def caption(h):
+    if not h:
+        return f'<a href="#homes"><b>{T("Dar es Salaam coast")}</b><span>{T("See our four homes")}</span></a>'
+    dollars = ", " + T("about ${rate}", rate=h["rate"]) if SHOW_DOLLARS else ""
+    return (f'<a href="{h["slug"]}/"><b>{cap(T(h["name"]))}</b><span>{", ".join(T(f) for f in h["facts"][:2])}</span>'
+            f'{"<span>" + nightly(h) + dollars + "</span>" if h.get("rate") else ""}</a>')
+
+
 def build_index():
     doors = "".join(
         f'<li class="door {h["slug"]}"><a href="#{h["slug"]}">{img(h, h["photos"][0 if i else 1], "(min-width: 60rem) 23vw, 60vw", base="../" if LANG == "sw" else "", eager=None)}'
@@ -500,11 +518,9 @@ def build_index():
     chips = "".join(f'<button type="button" aria-pressed="false" data-tag="{tag}">{T(label)}</button>' for tag, label in FILTERS)
     faq = "".join(f"<details><summary>{e(T(q))}</summary><p>{e(T(a))}</p></details>" for q, a in FAQ)
     root = "../" if LANG == "sw" else ""
-    views = "".join(img(h, h["photos"][0], "100vw", base=root, eager=True, wait=i > 0) for i, h in enumerate(HOMES))
-    captions = "".join(
-        f'<a href="{h["slug"]}/"><b>{cap(T(h["name"]))}</b><span>{", ".join(T(f) for f in h["facts"][:2])}</span>'
-        f'{"<span>" + nightly(h) + (", " + T("about ${rate}", rate=h["rate"]) if SHOW_DOLLARS else "") + "</span>" if h.get("rate") else ""}</a>' for h in HOMES)
-    marks = "".join(f'<button type="button" aria-label="{e(cap(T(h["name"])))}"><i></i></button>' for h in HOMES)
+    views = "".join(f'<div style="--wide:{crop}%">{img(h or {"area": ""}, p, "100vw" if h else "(max-aspect-ratio: 1/1) 180vh, 100vw", base=root, eager=True, wait=i > 0)}</div>' for i, (h, p, crop) in enumerate(slides()))
+    captions = "".join(caption(h) for h, p, crop in slides())
+    marks = "".join(f'<button type="button" aria-label="{i}. {e(cap(T(h["name"])) if h else T("Dar es Salaam coast"))}"><i></i></button>' for i, (h, p, crop) in enumerate(slides(), 1))
     options = "".join(f'<option value="{h["slug"]}">{cap(T(h["name"]))}</option>' for h in HOMES)
     body = f"""
 <section class="hero">
