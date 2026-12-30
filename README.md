@@ -25,7 +25,7 @@ Colours and layout are in `assets/style.css`.
 - **Swahili.** Have a fluent speaker read every page in `sw/`.
 - **Search.** Add the site to Google Search Console, submit `sitemap.xml`, and create a Google Business Profile.
 
-Fonts: Reem Kufi and Figtree, both SIL Open Font License.
+Fonts: Source Serif 4 (headings), Figtree (text) and Reem Kufi (logo), all SIL Open Font License.
 
 ## The Mikocheni 3D house
 

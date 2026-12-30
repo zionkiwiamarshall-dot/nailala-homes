@@ -100,6 +100,51 @@ document.querySelectorAll(".slides").forEach((slides) => {
   }, 3200);
 });
 
+// Opening photos: each home takes a turn, with its name below.
+const hero = document.querySelector(".hero");
+if (hero) {
+  const views = [...hero.querySelectorAll(".views img")];
+  const captions = [...hero.querySelectorAll(".captions a")];
+  const marks = [...hero.querySelectorAll(".marks button:not(.hold)")];
+  const hold = hero.querySelector(".hold");
+  let turn = 0, playing = !calm, seen = true, since = Date.now();
+  const face = (i) => {
+    turn = i % views.length;
+    since = Date.now();
+    [views, captions, marks].forEach((set) => set.forEach((item, n) => item.classList.toggle("on", n === turn)));
+  };
+  const label = () => {
+    hold.classList.toggle("paused", !playing);
+    hold.setAttribute("aria-label", playing ? hold.dataset.pause : hold.dataset.start);
+  };
+  hero.querySelectorAll(".views, .captions").forEach((box) => box.classList.add("live"));
+  hero.querySelector(".marks").hidden = false;
+  marks.forEach((mark, i) => mark.addEventListener("click", () => face(i)));
+  hold.addEventListener("click", () => { playing = !playing; label(); });
+  face(0);
+  label();
+  setInterval(() => {
+    const next = views[(turn + 1) % views.length];
+    const busy = hero.querySelector(".intro").contains(document.activeElement);
+    if (playing && seen && !busy && !document.hidden && next.complete && next.naturalWidth && Date.now() - since > 6000) face(turn + 1);
+  }, 500);
+
+  // The menu turns solid once the photos have scrolled away.
+  new IntersectionObserver(([entry]) => {
+    seen = entry.isIntersecting;
+    document.querySelector(".top").classList.toggle("solid", !seen);
+  }, { rootMargin: "-80px 0px 0px" }).observe(hero);
+
+  // Phones: picking a home fills in the date form further down.
+  hero.querySelector(".find").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const { home } = document.querySelector("#book form").elements;
+    const picked = [...home.options].findIndex((o) => o.dataset.slug === event.target.elements.home.value);
+    home.selectedIndex = Math.max(picked, 0);
+    document.querySelector("#book").scrollIntoView();
+  });
+}
+
 // Finder: shows only the homes that have everything the guest picked.
 const finder = document.querySelector(".finder");
 if (finder) {

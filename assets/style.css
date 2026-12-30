@@ -1,4 +1,5 @@
 @font-face { font-family: "Reem Kufi"; src: url("reem-kufi.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Source Serif"; src: url("source-serif.woff2") format("woff2"); font-weight: 300 600; font-display: swap; }
 @font-face { font-family: "Figtree"; src: url("figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
 
 :root {
@@ -15,7 +16,9 @@
   --bar: 5rem;              /* header height on wide screens */
   --pad: clamp(1.25rem, 5vw, 5rem);
   --gap: clamp(3.5rem, 9vw, 7.5rem);
-  --display: "Reem Kufi", "Century Gothic", sans-serif;
+  --display: "Source Serif", Georgia, serif;
+  --logo: "Reem Kufi", "Century Gothic", sans-serif;
+  --night: #0c1712;         /* behind the opening photos */
 }
 /* --from is the shade above, so each section fades out of the one before it. */
 .mbezi-beach { --tone: var(--sand); --from: var(--page); }
@@ -29,7 +32,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--page); color: var(--leaf); font: 400 1.0625rem/1.6 "Figtree", system-ui, sans-serif; }
 img { display: block; max-width: 100%; height: auto; }
 ul { list-style: none; margin: 0; padding: 0; }
-h1, h2, h3 { font-family: var(--display); font-weight: 500; line-height: 1.08; margin: 0; word-spacing: .12em; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; letter-spacing: -.015em; margin: 0; text-wrap: balance; }
 h2 { font-size: clamp(1.9rem, 4.2vw, 3.1rem); }
 p { margin: 0 0 1rem; max-width: 62ch; }
 a { color: inherit; text-underline-offset: .2em; }
@@ -42,7 +45,7 @@ a { color: inherit; text-underline-offset: .2em; }
 
 /* Header and hero */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem var(--pad); background: var(--blush); }
-.logo { position: relative; font: 500 1.6rem/1 var(--display); text-decoration: none; }
+.logo { position: relative; font: 500 1.6rem/1 var(--logo); text-decoration: none; }
 .logo small { display: block; font: 500 .85rem/1 "Figtree", sans-serif; margin-top: .3rem; }
 .zzz { position: absolute; left: 100%; top: -.35rem; white-space: nowrap; }
 .zzz i { display: inline-block; font-style: normal; font-size: .7rem; margin-left: .12rem; }
@@ -52,20 +55,45 @@ a { color: inherit; text-underline-offset: .2em; }
 .top nav a { text-decoration: none; padding: .5rem 0; }
 .top nav a:hover { text-decoration: underline; }
 
-.hero { background: linear-gradient(var(--blush) 35%, var(--page)); }
-.intro { display: grid; gap: 1.25rem; padding: 0 var(--pad) 2.5rem; }
-.hero h1 { font-size: clamp(2.9rem, 6.2vw, 5.75rem); line-height: .98; letter-spacing: -.01em; word-spacing: .08em; }
-.intro p { font-size: 1.15rem; max-width: 42ch; }
-.cover { order: -1; margin: 0 calc(var(--pad) * -1) .5rem; }
-.cover img { width: 100%; height: min(88vw, 46svh); object-fit: cover; object-position: 50% 58%; }
+/* The opening: full-screen photos that take turns, with white text over them. */
+.front .top { position: absolute; inset: 0 0 auto; z-index: 3; background: none; color: #fff; }
+.hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 2rem; min-height: calc(100svh - 4.5rem); padding: 7rem var(--pad) 1.75rem; background: var(--night); color: #fff; overflow: hidden; }
+.views, .views::after { position: absolute; inset: 0; }
+.views::after { content: ""; background: linear-gradient(rgb(12 23 18 / .6), rgb(12 23 18 / .25) 25%, rgb(12 23 18 / .66) 50%, rgb(12 23 18 / .88)); }
+.views img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; opacity: 0; transition: opacity 1.2s; }
+.views img:first-child, .views img.on { opacity: 1; }
+.views.live img:first-child:not(.on) { opacity: 0; }
+.intro, .now { position: relative; }
+.intro { display: grid; gap: 1.1rem; }
+.hero h1 { font-size: clamp(2.8rem, 6.4vw, 5.5rem); font-weight: 400; line-height: 1.02; letter-spacing: -.025em; }
+.intro p { font-size: 1.1rem; max-width: 40ch; margin: 0; }
 .quick { display: none; }
+.find { display: flex; align-items: center; margin-top: .5rem; padding: .45rem; border-radius: 99px; background: #fff; }
+.find select { flex: 1; min-width: 0; min-height: 3rem; padding: 0 1.1rem; border: 0; border-radius: 99px; background: none; color: var(--leaf); font: 400 1.0625rem/1.2 "Figtree", sans-serif; }
+.find button { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: var(--leaf); color: #fff; cursor: pointer; }
+.captions { display: grid; }
+.captions a { grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1.1rem; color: #fff; text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .8s, visibility .8s; }
+.captions a:first-child, .captions a.on { opacity: 1; visibility: visible; }
+.captions.live a:first-child:not(.on) { opacity: 0; visibility: hidden; }
+.captions b { flex-basis: 100%; font: 400 1.75rem/1.25 var(--display); }
+.captions a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.marks { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; }
+.marks button { flex: 1; max-width: 5rem; padding: 1.1rem 0; border: 0; background: none; color: #fff; cursor: pointer; }
+.marks i { display: block; height: 2px; background: rgb(255 255 255 / .4); }
+.marks button.on i { background: #fff; }
+.marks .hold { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; margin-left: auto; }
+.hold .off, .hold.paused .on { display: none; }
+.hold.paused .off { display: block; }
+.hold svg { display: block; }
+.hero :focus-visible { outline-color: #fff; }
+.front-doors { padding-top: clamp(2.5rem, 6vw, 5rem); }
 
 .doors { display: grid; grid-auto-flow: column; grid-auto-columns: min(60vw, 17rem); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--pad); padding: 0 var(--pad) .5rem; }
 .door { scroll-snap-align: start; }
 .door a { display: block; color: var(--leaf); text-decoration: none; }
 .door img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: .6rem; background: var(--tone); }
 .door span { display: block; padding: .75rem 0 .5rem; }
-.door b { display: block; font: 500 1.5rem/1.2 var(--display); }
+.door b { display: block; font: 400 1.5rem/1.2 var(--display); }
 .door a:hover b { text-decoration: underline; text-underline-offset: .2em; }
 
 /* Find a home */
@@ -88,7 +116,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .single h1 { font-size: clamp(2.4rem, 6.2vw, 5rem); max-width: 11em; margin-bottom: 1rem; }
 .lead { font-size: clamp(1.15rem, 1.7vw, 1.35rem); line-height: 1.45; max-width: 38ch; }
 .facts { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; font-weight: 700; margin-bottom: 1rem; }
-.price { font: 500 1.6rem/1.2 var(--display); }
+.price { font: 400 1.6rem/1.2 var(--display); }
 .acts { max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin: 0; }
 .btn.model { background: var(--leaf); }
 .btn.model:hover { background: #0e261c; }
@@ -161,19 +189,23 @@ summary { cursor: pointer; font-weight: 600; font-size: 1.15rem; padding: 1.1rem
 .viewer button { background: none; border: 1px solid currentColor; border-radius: 99px; color: inherit; font: inherit; padding: .5rem 1.1rem; cursor: pointer; }
 
 @media (min-width: 60rem) {
-  .intro { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; gap: 1.5rem 4rem; padding-block: 1rem 0; }
-  .intro h1 { align-self: end; }
-  .intro > div { padding-bottom: 5.5rem; }
-  .intro > div .btn { display: none; }
-  .cover { order: 0; grid-area: 1 / 2 / 3 / 3; margin: 0; }
-  .cover img { height: clamp(24rem, 62svh, 38rem); border-radius: 1rem; }
-  .quick { display: block; position: relative; margin: -3rem var(--pad) 3.5rem; padding: 1.25rem 1.5rem; border-radius: 1rem; background: var(--leaf); color: var(--cream); }
-  .quick form[data-wa] { grid-template-columns: 1.5fr 1fr 1fr 8rem auto; align-items: end; }
+  .front .top.solid { position: fixed; background: var(--blush); color: inherit; }
+  .hero { min-height: min(100svh, 60rem); padding-bottom: 2.25rem; }
+  .intro { gap: 1.4rem; }
+  .hero h1 { max-width: 12em; }
+  .find { display: none; }
+  .views img:first-child { object-position: 50% 32%; }
+  .quick { display: block; margin-top: .75rem; padding: 1rem 1rem 1rem 1.75rem; border-radius: 2.75rem; background: #fff; color: var(--leaf); }
+  .quick form[data-wa] { grid-template-columns: 1.5fr 1fr 1fr 8rem auto; align-items: center; gap: .5rem 1.25rem; }
   .quick .wide { grid-column: auto; }
-  .quick label { white-space: nowrap; }
+  .quick label { white-space: nowrap; gap: 0; font-size: .9rem; }
+  .quick form[data-wa] input, .quick form[data-wa] select { min-height: 2.25rem; padding: 0; border-radius: 0; background: none; }
   .quick .total, .quick .error { order: 1; }
-  .quick .btn { min-height: 3.1rem; }
-  .quick :focus-visible { outline-color: var(--caramel); }
+  .quick .error { color: var(--clay); }
+  .quick .btn { min-height: 3.5rem; }
+  .quick :focus-visible { outline-color: var(--clay); }
+  .now { display: flex; align-items: end; justify-content: space-between; gap: 3rem; }
+  .marks { flex: 0 1 26rem; margin: 0; }
   .doors { grid-auto-columns: 1fr; gap: 1.25rem; overflow: visible; }
   .home .about { display: grid; grid-template-columns: 1.25fr 1fr; column-gap: 3rem; align-items: start; }
   .home .about h3 { grid-row: 1 / 6; }

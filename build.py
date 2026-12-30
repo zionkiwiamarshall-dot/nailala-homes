@@ -321,7 +321,7 @@ BUSINESS = {
 }
 
 
-def page(*, title, meta, path, base, body, image, schema):
+def page(*, title, meta, path, base, body, image, schema, front=False):
     # base leads to this language's home page, assets to the site root.
     assets = base + ("../" if LANG == "sw" else "")
     english, swahili = SITE + path, SITE + "sw/" + path
@@ -353,11 +353,11 @@ def page(*, title, meta, path, base, body, image, schema):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{assets}assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://a0.muscache.com">
-<link rel="preload" href="{assets}assets/reem-kufi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{assets}assets/source-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{assets}assets/{asset("style.css")}">
 {ld({"@context": "https://schema.org", "@graph": schema})}
 </head>
-<body>
+<body{' class="front"' if front else ""}>
 <a class="skip" href="#main">{T("Skip to content")}</a>
 <header class="top">
   <a class="logo" href="{base or './'}" aria-label="Nailala Homes, home page">Nailala<span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span><small>Homes</small></a>
@@ -436,19 +436,33 @@ def build_index():
 </article>""" for h in HOMES)
     chips = "".join(f'<button type="button" aria-pressed="false" data-tag="{tag}">{T(label)}</button>' for tag, label in FILTERS)
     faq = "".join(f"<details><summary>{e(T(q))}</summary><p>{e(T(a))}</p></details>" for q, a in FAQ)
+    root = "../" if LANG == "sw" else ""
+    views = "".join(img(h, h["photos"][0], "100vw", base=root, eager=i == 0) for i, h in enumerate(HOMES))
+    captions = "".join(
+        f'<a href="{h["slug"]}/"><b>{cap(T(h["name"]))}</b><span>{", ".join(T(f) for f in h["facts"][:2])}</span>'
+        f'{"<span>" + T("${rate} per night", rate=h["rate"]) + "</span>" if h.get("rate") else ""}</a>' for h in HOMES)
+    marks = "".join(f'<button type="button" aria-label="{e(cap(T(h["name"])))}"><i></i></button>' for h in HOMES)
+    options = "".join(f'<option value="{h["slug"]}">{cap(T(h["name"]))}</option>' for h in HOMES)
     body = f"""
 <section class="hero">
+  <div class="views" aria-hidden="true">{views}</div>
   <div class="intro">
     <h1>{T("Sleep well in Dar es Salaam")}</h1>
     <div>
       <p>{T("Four furnished homes for short and long stays, each with its own kitchen. Stay a few nights or a few months.")}</p>
-      <a class="btn" href="#book">{T("Check your dates")}</a>
     </div>
-    <a class="cover" href="{HOMES[0]["slug"]}/">{img(HOMES[0], HOMES[0]["photos"][0], "(min-width: 60rem) 50vw, 100vw", base="../" if LANG == "sw" else "", eager=True)}</a>
+    <form class="find" action="#book">
+      <select name="home" aria-label="{T("Home")}"><option value="">{T("Which home?")}</option>{options}</select>
+      <button type="submit" aria-label="{T("Check your dates")}">{icon("M5 12h14M13 6l6 6-6 6")}</button>
+    </form>
+    <div class="quick">{date_form()}</div>
   </div>
-  <div class="quick">{date_form()}</div>
-  <ul class="doors">{doors}</ul>
+  <div class="now">
+    <div class="captions">{captions}</div>
+    <div class="marks" hidden>{marks}<button type="button" class="hold" data-pause="{T("Pause slideshow")}" data-start="{T("Play slideshow")}"><span class="on">{icon("M9 6v12M15 6v12")}</span><span class="off">{icon("M8 5l11 7-11 7z")}</span></button></div>
+  </div>
 </section>
+<ul class="doors front-doors">{doors}</ul>
 <section class="homes" id="homes">
   <h2>{T("Places to stay in Mikocheni, Mbezi Beach, Mbezi and Tegeta")}</h2>
   <div class="finder" hidden>
@@ -471,7 +485,7 @@ def build_index():
     ]
     return page(title=T("Nailala Homes | Furnished Places to Stay in Dar es Salaam"),
                 meta=T("Furnished holiday homes and apartments in Dar es Salaam, Tanzania. Short and long stays in Mikocheni, Mbezi Beach, Mbezi and Tegeta. Check dates on WhatsApp."),
-                path="", base="", body=body, image=photo_url(HOMES[-1], HOMES[-1]["photos"][1], 1200, SITE), schema=schema)
+                path="", base="", front=True, body=body, image=photo_url(HOMES[-1], HOMES[-1]["photos"][1], 1200, SITE), schema=schema)
 
 
 def build_home(h):
