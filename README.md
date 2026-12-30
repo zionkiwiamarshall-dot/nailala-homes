@@ -16,7 +16,7 @@ Colours and layout are in `assets/style.css`.
 
 ## 3D houses
 
-`3d/` holds the 3D viewer. `mikocheni.js` and `tegeta.js` describe each house, `kit.js` has the shared pieces. A home gets its button from `"model": True` in `build.py`. Room sizes were judged by eye from the owner's videos.
+`3d/` holds the 3D viewer. A home gets its button from `"model": True` in `build.py`. Room sizes were judged by eye from the owner's videos and photos.
 
 ## Before launch
 
@@ -28,7 +28,8 @@ Colours and layout are in `assets/style.css`.
 
 Fonts: Source Serif 4 (headings), Figtree (text) and Reem Kufi (logo), all SIL Open Font License.
 
-## The Mikocheni 3D house
+## The 3D houses
 
-- `3d/photos/` holds surfaces cut from the owner's photos: floor, rug, painting, curtains, sofa cloth, table, cooker and so on.
-- `3d/light.webp` holds the daylight, worked out in advance. After any change to `3d/mikocheni.js` or `3d/kit.js`, run `python3 tools/light.py` and commit the new file. If it no longer matches the house, the page falls back to plain lighting.
+- Each house is one file: `3d/mbezi-beach.js`, `3d/mikocheni.js`, `3d/mbezi.js`, `3d/tegeta.js`. Shared pieces are in `3d/kit.js` and `3d/real.js`.
+- `3d/photos/` holds surfaces cut from the owner's photos: floors, rugs, paintings, curtains, cookers and so on (`mb-` Mbezi Beach, `mz-` Mbezi, `tg-` Tegeta, no prefix Mikocheni).
+- `3d/light-<house>.webp` holds the daylight, worked out in advance. After changing a house, run `python3 tools/light.py <house>` and commit the new file. After changing `kit.js` or `real.js`, run it for all four. If the light no longer matches a house, that house falls back to plain lighting.

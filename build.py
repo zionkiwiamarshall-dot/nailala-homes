@@ -35,6 +35,7 @@ CDN = "https://a0.muscache.com/im/pictures/hosting/Hosting-"
 HOMES = [
     {
         # Guest numbers, price, wifi and air conditioning are left out until the owner confirms them.
+        "model": True,
         "tags": ["garden"],
         "around": ["Mbezi Beach", "Kunduchi Beach", "Shoppers Plaza Mbezi"],
         "slug": "mbezi-beach", "area": "Mbezi Beach", "kind": "House",
@@ -104,6 +105,7 @@ HOMES = [
         ],
     },
     {
+        "model": True,
         "tags": ["garden", "power", "pets", "four"],
         "around": ["Shoppers Plaza Mbezi", "Mbezi Beach", "Kawe Beach"],
         "slug": "mbezi", "area": "Mbezi", "kind": "House",

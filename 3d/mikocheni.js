@@ -1,24 +1,17 @@
 // The Mikocheni house. 1 unit = 1 metre. Living room: x 0..5, front window at z 0, kitchen at the far end (minus z).
-import {rnd,tDark,tYard,tTeak,tMat,tFence,rep,M,T,cream,grey,white,frame,black,steel,porc,sheet,sofaM,teak,doorM,ash,oak,gold,mirror,glow,curt,leaf2,pot,pot2,cush,marble,lime,maroon,house,onWall,inside,roof,skirt,begin,add,B,S,C,group,tube,rod,H,wall,win,floor,ceil,tiled,XP,XN,ZP,ZN,e,door,jamb,plant,sprig,sink,loo,hose,pane,rail,shower,armchair,bed,shelf,stand,hip,bake,photo,prepare,shine,stored,cane,sheer,teakC,steel as steelM} from './kit.js';
+import {rnd,tDark,tYard,tTeak,tMat,tFence,rep,M,T,cream,grey,white,frame,black,steel,porc,sheet,sofaM,teak,doorM,ash,oak,gold,mirror,glow,curt,leaf2,pot,pot2,cush,marble,lime,maroon,house,onWall,inside,roof,skirt,begin,add,B,S,C,group,tube,rod,H,wall,win,floor,ceil,tiled,XP,XN,ZP,ZN,e,door,jamb,plant,sprig,sink,loo,hose,pane,rail,shower,armchair,bed,shelf,stand,hip,bake,cane,sheer,teakC,steel as steelM} from './kit.js';
+import {real,photos,lace,board,pillow,flat,finish} from './real.js';
 import * as THREE from 'three';
-// White net curtain with the grey honeycomb bands.
-function lace(){const c=document.createElement('canvas');c.width=256;c.height=1024;const g=c.getContext('2d');g.fillStyle='rgba(255,255,255,.5)';g.fillRect(0,0,256,1024);for(let x=0;x<256;x+=3){g.fillStyle=`rgba(255,255,255,${.1+.12*Math.sin(x*.4)})`;g.fillRect(x,0,1.5,1024)}
-g.strokeStyle='rgba(112,114,122,.75)';g.lineWidth=2.4;const hex=(x,y,r)=>{g.beginPath();for(let i=0;i<=6;i++)g.lineTo(x+r*Math.cos(i*Math.PI/3+.52),y+r*Math.sin(i*Math.PI/3+.52));g.stroke()};for(const[y,n]of[[640,4],[850,9]])for(let j=0;j<n;j++)for(let i=-1;i<13;i++){hex(i*21+(j%2)*10.6,y+j*18,9.5)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
-// A flat board between two points.
-function board(a,b,w,t,m,p){const u=new THREE.Vector3(...a),v=new THREE.Vector3(...b),o=add(new THREE.BoxGeometry(w,t,u.distanceTo(v)),m,0,0,0,p);o.position.copy(u).lerp(v,.5);o.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(u,v,new THREE.Vector3(0,1,0)));return o}
-// A soft square cushion.
-function pillow(w,h,t,m,x,y,z,p){const g=new THREE.SphereGeometry(1,28,20),a=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<a.count;i++){let X=a.getX(i),Y=a.getY(i),Z=a.getZ(i);const k=Math.max(Math.abs(X),Math.abs(Y),1e-6),r=Math.hypot(X,Y);const f=r/k*(1-.05*r*Math.min(1,Math.abs(Math.abs(X)-Math.abs(Y))/k));X*=f;Y*=f;Z=Math.sign(Z)*Math.pow(Math.abs(Z),.75);a.setXYZ(i,X*w/2,Y*h/2,Z*t/2);uv.setXY(i,X/2+.5,Y/2+.5)}g.computeVertexNormals();return add(g,m,x,y+h/2,z,p)}
-const flat=(pts,d,m,p,b=0)=>{const s=new THREE.Shape(pts.map(a=>new THREE.Vector2(...a)));return add(new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:b>0,bevelSize:b,bevelThickness:b,bevelOffset:-b,bevelSegments:4,curveSegments:24}),m,0,0,0,p)};
 // The dark wood armchair with the woven cane seat.
 function caneChair(x,z,ry,cu,m,kit){const g=group(x,0,z,ry);for(const s of[-1,1]){board([s*.33,0,.37],[s*.29,.6,.23],.05,.055,m,g);board([s*.33,0,-.4],[s*.29,.66,-.2],.05,.055,m,g);board([s*.31,.605,.36],[s*.285,.7,-.24],.065,.035,m,g);board([s*.29,.36,.3],[s*.29,.35,-.32],.035,.06,m,g)}
 for(const q of[.29,-.31])B(.58,.065,.035,m,0,.325,q,g);B(.55,.022,.58,cane,0,.375,-.01,g);
 const o=[],n=[];for(let i=0;i<=20;i++){const t=i/20*2-1,c=1-t*t;o.push([t*.315,.215+c*.15]);n.push([t*.285,.2+c*.13])}const c=flat([...o,...n.reverse()],.1,m,g,.008);c.rotation.x=-XP;c.position.y=.665;
 if(cu){const c=pillow(.46,.46,.15,kit,0,.4,-.2,g);c.rotation.x=-.3}return g}
 // The surfaces in photos/ are cut from the owner's own photos of this house.
-const real=(map,rough,metres,o={})=>{const m=T(map,rough,o);if(metres)m.userData.metres=metres;return m},cutAway=doorM.clippingPlanes;
+const cutAway=doorM.clippingPlanes;
 let pics;
 export default async function build(raw){
-pics??=Object.fromEntries(await Promise.all([['floor'],['rug',2.27,1.03],['marble',1,1],['art'],['curtain',1,2.2],['linen'],['kitenge'],['cane',1.6,2.4],['teak'],['tabletop'],['ktile'],['door'],['cooker'],['micro'],['print'],['deskwood']].map(async([n,x,y])=>[n,await photo(n,x,y)])));
+pics??=await photos([['floor'],['rug',2.27,1.03],['marble',1,1],['art'],['curtain',1,2.2],['linen'],['kitenge'],['cane',1.6,2.4],['teak'],['tabletop'],['ktile'],['door'],['cooker'],['micro'],['print'],['deskwood']]);
 const P=pics,tFloor=P.floor,tWet=P.ktile,wood=real(P.teak,.38,[1.1,.5]),linen=real(P.linen,.95,[.5,.5]),kit=real(P.kitenge,.95),deskM=real(P.deskwood,.55,[1.2,.4]),chairM=real(P.teak,.34,[1.4,.35],{color:'#8a6a5c'}),marbleM=real(P.marble,.12);
 const cream=M('#d6cdc0',.88,{clippingPlanes:cutAway}),
 swap=new Map([[teak,wood],[teakC,real(P.teak,.38,[1.1,.5],{clippingPlanes:cutAway})],[doorM,real(P.door,.42,[1.6,.7],{clippingPlanes:cutAway})],[ash,deskM],[sofaM,linen],[marble,marbleM],[cane,real(P.cane,.75)],[curt,real(P.curtain,.95,null,{side:2})],[mirror,M('#e8ecec',.03,{metalness:1})],[sheer,new THREE.MeshStandardMaterial({map:lace(),transparent:true,side:2,roughness:1,depthWrite:false})]]);
@@ -153,8 +146,6 @@ const rooms=[
 ['Bathroom 2',[-4.5,1.6,-3.75],[-6.4,.8,-3.95],'Basin, toilet and shower, off the twin bedroom.',[-5.6,-3.6]]];
 
 const pick=p=>{if(p.x>0&&p.z<0)return p.z<-7.5?(p.x<1.45?5:4):p.z<-5.3&&p.x>1?3:2;if(p.x<=0&&p.x>-3.2&&p.z<-.9&&p.z>-2.5)return 1;if(p.x<-2&&p.x>-6.4&&p.z>-.9&&p.z<2.6)return 6;if(p.x<=-3.2&&p.x>-6.4&&p.z>-2.5&&p.z<=-.9)return 7;if(p.x<=0&&p.x>-4.6&&p.z<=-2.5&&p.z>-6.2)return 8;if(p.x<=-4.6&&p.x>-6.6&&p.z<=-2.5&&p.z>-4.7)return 9;return 0};
-const all=prepare(parts,swap);if(raw)return all;
-const bytes=await stored('./light.webp').catch(()=>null),real3d=shine(all,bytes);
-for(const g of Object.values(parts))bake(g);
+const real3d=await finish(parts,swap,'mikocheni',raw,{indoor:[[0,-10.5,5.07,0],[-3.2,-2.5,0,-.9],[-6.4,-2.5,-3.2,-.9],[-6.4,-.9,-2,2.6],[-4.6,-6.2,0,-2.5],[-6.6,-4.7,-4.6,-2.5]],lamps:[],day:9});if(raw)return real3d;
 return{...parts,rooms,centre:[-.8,-4],box:[-6.7,-10.6,5.2,2.8],start:[5.2,13.2,7.6],name:'Mikocheni house',pick,real:real3d};
 }
