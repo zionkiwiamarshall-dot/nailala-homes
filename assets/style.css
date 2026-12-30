@@ -168,7 +168,7 @@ summary { cursor: pointer; font-weight: 600; font-size: 1.15rem; padding: 1.1rem
   .cover { order: 0; grid-area: 1 / 2 / 3 / 3; margin: 0; }
   .cover img { height: clamp(24rem, 62svh, 38rem); border-radius: 1rem; }
   .quick { display: block; position: relative; margin: -3rem var(--pad) 3.5rem; padding: 1.25rem 1.5rem; border-radius: 1rem; background: var(--leaf); color: var(--cream); }
-  .quick form[data-wa] { grid-template-columns: 1.5fr 1fr 1fr minmax(max-content, .6fr) auto; align-items: end; }
+  .quick form[data-wa] { grid-template-columns: 1.5fr 1fr 1fr 8rem auto; align-items: end; }
   .quick .wide { grid-column: auto; }
   .quick label { white-space: nowrap; }
   .quick .total, .quick .error { order: 1; }
