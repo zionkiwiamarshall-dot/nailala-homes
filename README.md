@@ -13,6 +13,10 @@ English text, phone numbers, homes and photos are in `build.py`. Swahili text is
 That rewrites the English pages, the Swahili pages in `sw/`, `sitemap.xml` and `robots.txt`. Do not edit those by hand.
 Colours and layout are in `assets/style.css`.
 
+## 3D houses
+
+`3d/` holds the 3D viewer. `mikocheni.js` and `tegeta.js` describe each house, `kit.js` has the shared pieces. A home gets its button from `"model": True` in `build.py`. Room sizes were judged by eye from the owner's videos.
+
 ## Before launch
 
 - **Photos.** Mikocheni uses the owner's own files in `photos/` (one bedroom photo is still from Airbnb). The other homes load from the owner's Airbnb listings for now and will vanish if a listing changes. Get the originals, put them in `photos/`, and point to them in `build.py`.

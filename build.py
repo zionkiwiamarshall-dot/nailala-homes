@@ -55,6 +55,7 @@ HOMES = [
         ],
     },
     {
+        "model": True,
         "tags": ["central", "four"],
         "around": ["Mlimani City Mall", "Mwenge Woodcarvers Market", "Coco Beach"],
         "slug": "mikocheni", "area": "Mikocheni", "kind": "House",
@@ -112,6 +113,7 @@ HOMES = [
         ],
     },
     {
+        "model": True,
         "tags": ["garden", "pets", "four"],
         "around": ["Kunduchi Beach", "Kunduchi Wet 'n' Wild", "Bahari Beach"],
         "slug": "tegeta", "area": "Tegeta", "kind": "House",
@@ -236,6 +238,13 @@ def rating(home):
 
 def save_button(home):
     return f'<button type="button" class="save" data-save="{home["slug"]}" aria-pressed="false" hidden>{T("Save")}</button>'
+
+
+def model_link(home, assets=""):
+    if not home.get("model"):
+        return ""
+    lang = "?lang=sw" if LANG == "sw" else ""
+    return f'<a class="btn model" href="{assets}3d/{lang}#{home["slug"]}">{T("See it in 3D")}</a>'
 
 
 def grouped(home):
@@ -383,7 +392,7 @@ def build_index():
     <ul class="facts">{''.join(f'<li>{T(f)}</li>' for f in h['facts'])}</ul>
     {price(h)}
     <p>{rating(h)}</p>
-    <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a><a class="more" href="{h['slug']}/">{T("See the {name}", name=T(h["name"]))}</a>{save_button(h)}</p>
+    <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a>{model_link(h, "../" if LANG == "sw" else "")}<a class="more" href="{h['slug']}/">{T("See the {name}", name=T(h["name"]))}</a>{save_button(h)}</p>
   </div>
   {strip(h, "../" if LANG == "sw" else "")}
 </article>""" for h in HOMES)
@@ -441,7 +450,7 @@ def build_home(h):
     <p class="lead">{T(h['lead'])}</p>
     <ul class="facts">{''.join(f'<li>{T(f)}</li>' for f in h['facts'])}</ul>
     {price(h)}
-    <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a><a class="more" href="#book">{T("Check your dates")}</a>{save_button(h)}<button type="button" class="share" hidden>{T("Share")}</button></p>
+    <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a>{model_link(h, assets)}<a class="more" href="#book">{T("Check your dates")}</a>{save_button(h)}<button type="button" class="share" hidden>{T("Share")}</button></p>
   </div>
   <div id="photos">{strip(h, assets)}</div>
 </article>
