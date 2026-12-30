@@ -61,6 +61,46 @@ viewer.addEventListener("keydown", (event) => {
   if (event.key === "ArrowLeft") show(at - 1);
 });
 
+// Slideshow: each home's photos move along by themselves while on screen.
+// It waits while someone touches, hovers over or opens a photo, and stays still for
+// people whose device is set to reduce motion.
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.querySelectorAll(".slides").forEach((slides) => {
+  const strip = slides.querySelector(".strip");
+  const items = [...strip.children];
+  const controls = slides.querySelector(".controls");
+  const toggle = controls.querySelector("[data-play]");
+  let playing = !calm, seen = false, over = false, restUntil = 0;
+
+  const start = (item) => item.getBoundingClientRect().left - strip.getBoundingClientRect().left - parseFloat(getComputedStyle(strip).paddingLeft);
+  function go(step) {
+    const now = items.reduce((best, item, i) => (Math.abs(start(item)) < Math.abs(start(items[best])) ? i : best), 0);
+    const atEnd = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4;
+    const next = step > 0 ? (atEnd ? 0 : now + 1) : now === 0 ? items.length - 1 : now - 1;
+    strip.scrollTo({ left: strip.scrollLeft + start(items[Math.min(next, items.length - 1)]), behavior: calm ? "auto" : "smooth" });
+  }
+  function label() {
+    toggle.classList.toggle("paused", !playing);
+    toggle.setAttribute("aria-label", playing ? toggle.dataset.pause : toggle.dataset.start);
+  }
+  const rest = () => { restUntil = Date.now() + 6000; };
+
+  controls.hidden = false;
+  label();
+  controls.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button === toggle) { playing = !playing; restUntil = 0; label(); } else { go(Number(button.dataset.go)); rest(); }
+  });
+  strip.addEventListener("pointerenter", (event) => { over = event.pointerType === "mouse"; });
+  strip.addEventListener("pointerleave", () => { over = false; });
+  ["pointerdown", "touchmove", "wheel", "keydown"].forEach((type) => strip.addEventListener(type, rest, { passive: true }));
+  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }, { threshold: 0.4 }).observe(strip);
+  setInterval(() => {
+    if (playing && seen && !over && !viewer.open && !document.hidden && Date.now() > restUntil) go(1);
+  }, 3200);
+});
+
 // Finder: shows only the homes that have everything the guest picked.
 const finder = document.querySelector(".finder");
 if (finder) {

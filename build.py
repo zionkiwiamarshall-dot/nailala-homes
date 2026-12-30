@@ -212,12 +212,21 @@ def price(home):
     return f'<p class="price">{T("${rate} per night", rate=home["rate"])}</p>'
 
 
-def strip(home, base="", limit=None):
+def icon(path):
+    return f'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="{path}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+
+def strip(home, base=""):
     items = "".join(
         f'<li><button type="button" class="shot" data-full="{e(photo_url(home, p, 1200, base))}" data-alt="{e(T(p[3]))}">'
-        f'{img(home, p, "(min-width: 60rem) 20vw, 62vw", base)}</button></li>' for p in home["photos"][:limit])
-    many = " many" if len(home["photos"][:limit]) > 5 else ""
-    return f'<ul class="strip{many}" tabindex="0" aria-label="{e(T("Photos of the {name}", name=T(home["name"])))}">{items}</ul>'
+        f'{img(home, p, "(min-width: 60rem) 27vw, 74vw", base)}</button></li>' for p in home["photos"])
+    label = e(T("Photos of the {name}", name=T(home["name"])))
+    controls = (f'<button type="button" data-go="-1" aria-label="{T("Previous")}">{icon("M15 5l-7 7 7 7")}</button>'
+                f'<button type="button" data-play data-pause="{T("Pause slideshow")}" data-start="{T("Play slideshow")}">'
+                f'<span class="on">{icon("M9 6v12M15 6v12")}</span><span class="off">{icon("M8 5l11 7-11 7z")}</span></button>'
+                f'<button type="button" data-go="1" aria-label="{T("Next")}">{icon("M9 5l7 7-7 7")}</button>')
+    return (f'<div class="slides"><ul class="strip" tabindex="0" aria-label="{label}">{items}</ul>'
+            f'<div class="controls" role="group" aria-label="{label}" hidden>{controls}</div></div>')
 
 
 def rating(home):
@@ -376,7 +385,7 @@ def build_index():
     <p>{rating(h)}</p>
     <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a><a class="more" href="{h['slug']}/">{T("See the {name}", name=T(h["name"]))}</a>{save_button(h)}</p>
   </div>
-  {strip(h, "../" if LANG == "sw" else "", 5)}
+  {strip(h, "../" if LANG == "sw" else "")}
 </article>""" for h in HOMES)
     chips = "".join(f'<button type="button" aria-pressed="false" data-tag="{tag}">{T(label)}</button>' for tag, label in FILTERS)
     faq = "".join(f"<details><summary>{e(T(q))}</summary><p>{e(T(a))}</p></details>" for q, a in FAQ)

@@ -20,6 +20,7 @@ SW = {
     "Photos of the {name}": "Picha za {name}",
     "Rated {score} out of 5 by {n} Airbnb guests": "Alama {score} kati ya 5 kutoka kwa wageni {n} wa Airbnb",
     # Interactive parts
+    "Pause slideshow": "Simamisha picha", "Play slideshow": "Endesha picha",
     "Save": "Hifadhi", "Saved": "Imehifadhiwa", "Share": "Shiriki", "Link copied": "Kiungo kimenakiliwa", "and": "na",
     "Ask about saved homes ({n})": "Uliza nyumba ulizohifadhi ({n})",
     "Hello Nailala Homes, I'd like to ask about these homes: {names}.": "Habari Nailala Homes, naomba kuuliza kuhusu nyumba hizi: {names}.",
