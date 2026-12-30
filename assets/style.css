@@ -4,35 +4,37 @@
 :root {
   --leaf: #17382b;          /* logo green */
   --blush: #faeee8;         /* logo background */
-  --flower: #b3164f;        /* Tegeta bougainvillea */
-  --pool: #bfe2e6;          /* Kawe pool */
-  --kitenge: #f6b9a4;       /* Mikocheni cushions */
-  --paint: #dccdee;         /* Mbezi paintings */
-  --hedge: #f4d94f;         /* Tegeta hedge */
+  --page: #fdf9f5;          /* warm white */
+  --clay: #8a4b38;          /* buttons */
+  --clay-dark: #6c3829;
+  --sand: #ecdfcf;          /* Kawe */
+  --nude: #e9cdbd;          /* Mikocheni */
+  --mushroom: #d8c7bb;      /* Mbezi */
+  --caramel: #dfc09d;       /* Tegeta */
   --pad: clamp(1.25rem, 5vw, 5rem);
   --gap: clamp(3.5rem, 9vw, 7.5rem);
   --display: "Reem Kufi", "Century Gothic", sans-serif;
 }
-.kawe { --tone: var(--pool); }
-.mikocheni { --tone: var(--kitenge); }
-.mbezi { --tone: var(--paint); }
-.tegeta { --tone: var(--hedge); }
+.kawe { --tone: var(--sand); }
+.mikocheni { --tone: var(--nude); }
+.mbezi { --tone: var(--mushroom); }
+.tegeta { --tone: var(--caramel); }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: #fff; color: var(--leaf); font: 400 1.0625rem/1.6 "Figtree", system-ui, sans-serif; }
+body { margin: 0; background: var(--page); color: var(--leaf); font: 400 1.0625rem/1.6 "Figtree", system-ui, sans-serif; }
 img { display: block; max-width: 100%; height: auto; }
 ul { list-style: none; margin: 0; padding: 0; }
 h1, h2, h3 { font-family: var(--display); font-weight: 500; line-height: 1.08; margin: 0; word-spacing: .12em; text-wrap: balance; }
 h2 { font-size: clamp(1.9rem, 4.2vw, 3.1rem); }
 p { margin: 0 0 1rem; max-width: 62ch; }
 a { color: inherit; text-underline-offset: .2em; }
-:focus-visible { outline: 3px solid var(--flower); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; }
 .skip { position: absolute; left: -99rem; }
 .skip:focus { left: 1rem; top: 1rem; z-index: 9; background: #fff; padding: .75rem 1rem; }
 
-.btn { display: inline-block; border: 0; border-radius: 99px; background: var(--flower); color: #fff; font: 600 1.0625rem/1.2 "Figtree", sans-serif; padding: .95rem 1.6rem; text-decoration: none; text-align: center; cursor: pointer; }
-.btn:hover { background: #8f0f3d; }
+.btn { display: inline-block; border: 0; border-radius: 99px; background: var(--clay); color: #fff; font: 600 1.0625rem/1.2 "Figtree", sans-serif; padding: .95rem 1.6rem; text-decoration: none; text-align: center; cursor: pointer; }
+.btn:hover { background: var(--clay-dark); }
 
 /* Header and hero */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem var(--pad); background: var(--leaf); color: var(--blush); }
@@ -46,7 +48,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .top nav a { text-decoration: none; padding: .5rem 0; }
 .top nav a:hover { text-decoration: underline; }
 
-.hero { background: linear-gradient(var(--leaf) 72%, #fff 72%); color: var(--blush); padding-top: clamp(2rem, 5vw, 4rem); }
+.hero { background: linear-gradient(var(--leaf) 72%, var(--page) 72%); color: var(--blush); padding-top: clamp(2rem, 5vw, 4rem); }
 .intro { display: grid; gap: 1.25rem; padding: 0 var(--pad) clamp(2rem, 4vw, 3.5rem); }
 .hero h1 { font-size: clamp(2.9rem, 7.6vw, 6.75rem); line-height: .95; letter-spacing: -.01em; word-spacing: .08em; max-width: 10em; }
 .intro p { font-size: 1.15rem; max-width: 42ch; }
@@ -94,8 +96,8 @@ a { color: inherit; text-underline-offset: .2em; }
 .book label { display: grid; gap: .35rem; font-weight: 600; min-width: 0; }
 .wide { grid-column: 1 / -1; }
 .book input, .book select { width: 100%; min-width: 0; min-height: 3.1rem; padding: .6rem .8rem; border: 0; border-radius: .4rem; background: #fff; color: var(--leaf); font: 400 1.0625rem/1.2 "Figtree", sans-serif; }
-.book :focus-visible { outline-color: var(--hedge); }
-.error { grid-column: 1 / -1; margin: 0; color: var(--hedge); font-weight: 600; }
+.book :focus-visible { outline-color: var(--caramel); }
+.error { grid-column: 1 / -1; margin: 0; color: var(--caramel); font-weight: 600; }
 
 /* Questions, footer */
 .top nav a[hreflang] { font-weight: 700; }
@@ -107,8 +109,8 @@ summary { cursor: pointer; font-weight: 600; font-size: 1.15rem; padding: 1.1rem
 .foot h3 { font-size: 1.15rem; margin-bottom: .5rem; }
 .foot li a { display: inline-block; padding: .3rem 0; }
 
-.dock { position: fixed; z-index: 5; right: 1rem; bottom: 1rem; background: var(--flower); color: #fff; border: 2px solid #fff; border-radius: 99px; font-weight: 600; text-decoration: none; padding: .8rem 1.3rem; }
-.dock:hover { background: #8f0f3d; }
+.dock { position: fixed; z-index: 5; right: 1rem; bottom: 1rem; background: var(--clay); color: #fff; border: 2px solid #fff; border-radius: 99px; font-weight: 600; text-decoration: none; padding: .8rem 1.3rem; }
+.dock:hover { background: var(--clay-dark); }
 
 .viewer { border: 0; padding: 1rem; margin: auto; max-width: 96vw; background: var(--leaf); color: var(--blush); }
 .viewer::backdrop { background: rgb(10 26 20 / .85); }
