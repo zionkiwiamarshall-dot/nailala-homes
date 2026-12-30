@@ -35,15 +35,15 @@ cane=T(rep(tCane,2,2),.8),cush=T(tCush,.95),sage=M('#b9bd9f',.95),marble=M('#e9e
 // ---------- helpers. y is the bottom of a piece.
 let house,onWall,caps,inside,roof,skirt,look;
 // Starts a new house. style: wall, outside and skirting materials, window frame, curtains.
-function begin(style){look=style;[house,onWall,caps,inside,roof]=Array.from({length:5},()=>new THREE.Group());return{house,onWall,caps,inside,roof}}
+function begin(style){look=style;seed=7;[house,onWall,caps,inside,roof]=Array.from({length:5},()=>new THREE.Group());return{house,onWall,caps,inside,roof}}
 const join=g=>mergeGeometries(g);
 const add=(g,m,x,y,z,p,cast=true)=>{p??=house;const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o};
 const B=(w,h,d,m,x,y,z,p,c)=>add(new THREE.BoxGeometry(w,h,d),m,x,y+h/2,z,p,c);
 const S=(w,h,d,m,x,y,z,p,r=.06)=>add(new RoundedBoxGeometry(w,h,d,4,Math.min(r,w/2.01,h/2.01,d/2.01)),m,x,y+h/2,z,p);
 const C=(r1,r2,h,m,x,y,z,p,n=28)=>add(new THREE.CylinderGeometry(r1,r2,h,n),m,x,y+h/2,z,p);
 const group=(x,y,z,ry=0,p)=>{p??=house;const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;p.add(g);return g};
-const tube=(pts,r,m,p)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a))),40,r,8),m,0,0,0,p);
-const rod=(a,b,r,m,p)=>{const u=new THREE.Vector3(...a),v=new THREE.Vector3(...b),o=add(new THREE.CylinderGeometry(r,r,u.distanceTo(v),10),m,0,0,0,p);o.position.copy(u).lerp(v,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().sub(u).normalize());return o};
+const tube=(pts,r,m,p)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a))),Math.max(10,pts.length*5),r,r<.015?5:8),m,0,0,0,p);
+const rod=(a,b,r,m,p)=>{const u=new THREE.Vector3(...a),v=new THREE.Vector3(...b),o=add(new THREE.CylinderGeometry(r,r,u.distanceTo(v),r<.012?6:9),m,0,0,0,p);o.position.copy(u).lerp(v,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().sub(u).normalize());return o};
 
 const H=2.75,W=.14;
 // A straight wall. holes: [start, end, bottom, top] measured along it. ext: faces that look outdoors.
@@ -79,7 +79,7 @@ function plant(x,z,o={}){const{h=1.25,n=13,m=leaf,p,y=0,potM=pot,r=.2,ph=.42}=o,
   for(let i=0;i<n;i++){const a=i*2.4,l=h*(.6+.4*rnd()),pts=[0,.35,.7,1].map(t=>new THREE.Vector3(Math.cos(a)*l*.62*t*t*1.1,ph+l*(1.15*t-.5*t*t*(.6+.6*rnd())),Math.sin(a)*l*.62*t*t*1.1)),cv=new THREE.CatmullRomCurve3(pts),pos=[],k=16;
     for(let j=3;j<k;j++){const q=cv.getPoint(j/k),tn=cv.getTangent(j/k),sd=new THREE.Vector3().crossVectors(tn,new THREE.Vector3(0,1,0)).normalize(),L=l*.24*Math.sin(Math.PI*(j/k)*.92+.15);for(const s of[-1,1]){const tip=q.clone().addScaledVector(sd,s*L).addScaledVector(tn,L*.75);tip.y-=L*.25;const w=tn.clone().multiplyScalar(.022*h);pos.push(...q.clone().sub(w).toArray(),...tip.toArray(),...q.clone().add(w).toArray())}}
     const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));ge.computeVertexNormals();add(ge,m,0,0,0,g);add(new THREE.TubeGeometry(cv,10,.006*h,5),m,0,0,0,g)}return g}
-const sprig=(x,y,z,s=1,p)=>{const g=group(x,y,z,0,p);for(let i=0;i<9;i++){const a=i*2.4,l=(.16+rnd()*.14)*s;tube([[0,0,0],[Math.cos(a)*l*.3,l*.7,Math.sin(a)*l*.3],[Math.cos(a)*l*.8,l*1.2,Math.sin(a)*l*.8]],.003,leaf2,g);for(let j=1;j<5;j++){const o=add(new THREE.SphereGeometry(.022*s,8,6),leaf2,Math.cos(a)*l*.2*j,l*.35*j*.85,Math.sin(a)*l*.2*j,g);o.scale.set(1,.35,.8)}}};
+const sprig=(x,y,z,s=1,p)=>{const g=group(x,y,z,0,p);for(let i=0;i<9;i++){const a=i*2.4,l=(.16+rnd()*.14)*s;tube([[0,0,0],[Math.cos(a)*l*.3,l*.7,Math.sin(a)*l*.3],[Math.cos(a)*l*.8,l*1.2,Math.sin(a)*l*.8]],.003,leaf2,g);for(let j=1;j<5;j++){const o=add(new THREE.SphereGeometry(.022*s,7,4),leaf2,Math.cos(a)*l*.2*j,l*.35*j*.85,Math.sin(a)*l*.2*j,g);o.scale.set(1,.35,.8)}}};
 
 
 // ---------- bathroom pieces
@@ -112,8 +112,38 @@ function bake(root){root.updateMatrixWorld(true);const inv=root.matrixWorld.clon
   root.traverse(o=>{if(!o.isMesh||o.userData.floor)return;old.push(o);const mats=Array.isArray(o.material)?o.material:[o.material];
     const base=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();if(!base.attributes.uv)base.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(base.attributes.position.count*2),2));base.applyMatrix4(inv.clone().multiply(o.matrixWorld));
     const put=(m,g)=>{const k=m.uuid+o.castShadow;if(!bins.has(k))bins.set(k,{m,c:o.castShadow,g:[]});bins.get(k).g.push(g)};
-    if(mats.length===1){base.clearGroups();for(const n of Object.keys(base.attributes))if(!['position','normal','uv'].includes(n))base.deleteAttribute(n);put(mats[0],base)}
-    else for(const gr of o.geometry.groups){const g=new THREE.BufferGeometry();for(const n of['position','normal','uv']){const a=base.attributes[n];g.setAttribute(n,new THREE.BufferAttribute(a.array.slice(gr.start*a.itemSize,(gr.start+gr.count)*a.itemSize),a.itemSize))}put(mats[gr.materialIndex],g)}});
+    if(mats.length===1){base.clearGroups();for(const n of Object.keys(base.attributes))if(!['position','normal','uv','color'].includes(n))base.deleteAttribute(n);put(mats[0],base)}
+    else for(const gr of o.geometry.groups){const g=new THREE.BufferGeometry();for(const n of['position','normal','uv','color']){const a=base.attributes[n];if(a)g.setAttribute(n,new THREE.BufferAttribute(a.array.slice(gr.start*a.itemSize,(gr.start+gr.count)*a.itemSize),a.itemSize))}put(mats[gr.materialIndex],g)}});
   old.forEach(o=>o.parent.remove(o));for(const{m,c,g}of bins.values()){const o=new THREE.Mesh(mergeGeometries(g),m);o.castShadow=c&&!m.transparent;o.receiveShadow=true;root.add(o)}}
 
-export {join,clip,seed,rnd,paint,slab,tFloor,tWet,tDark,tYard,tRug,wood,tTeak,tDoor,tAsh,tOak,tCurt,tCush,tCane,tArt,tLeafArt,tMat,tFence,tRoof,tLat,rep,seen,M,T,cl,cream,grey,capM,white,frame,black,iron,steel,porc,sheet,sofaM,teak,doorM,teakC,whiteC,ash,oak,gold,mirror,glass,glow,curt,sheer,leaf,leaf2,pot,pot2,cane,cush,sage,marble,lime,maroon,house,onWall,caps,inside,roof,skirt,look,begin,add,B,S,C,group,tube,rod,H,W,wall,win,drape,floor,ceil,tiled,XP,XN,ZP,ZN,e,door,jamb,plant,sprig,sink,loo,hose,pane,rail,shower,armchair,bed,shelf,stand,hip,bake};
+// ---------- photo surfaces and worked-out daylight (used by the Mikocheni house)
+// A photo from photos/. rx, ry: how many times it repeats.
+const loader=new THREE.TextureLoader(),photo=(n,rx=1,ry=1)=>loader.loadAsync(`./photos/${n}.webp`).then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.repeat.set(rx,ry);return t});
+// Lays a repeating surface on a piece at its real size (metres per repeat), grain along the longest side.
+function realSize(g,m){const s=m.userData.metres;g.computeBoundingBox();const b=g.boundingBox,d=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z],p=g.attributes.position,n=g.attributes.normal,uv=new Float32Array(p.count*2),long=d.indexOf(Math.max(...d));
+  for(let i=0;i<p.count;i++){const N=[Math.abs(n.getX(i)),Math.abs(n.getY(i)),Math.abs(n.getZ(i))],k=N.indexOf(Math.max(...N)),P=[p.getX(i),p.getY(i),p.getZ(i)],[a,c]=k===long?[(k+1)%3,(k+2)%3]:[long,3-k-long];uv[i*2]=P[a]/s[0];uv[i*2+1]=P[c]/s[1]}g.setAttribute('uv',new THREE.BufferAttribute(uv,2))}
+// Splits long triangles so light can change across a wall or a seat.
+function split(g,L){let idx=g.index?[...g.index.array]:[...Array(g.attributes.position.count).keys()];const A=['position','normal','uv'].map(n=>[...g.attributes[n].array]),P=A[0];
+  for(let pass=0;pass<9;pass++){const mids=new Map(),out=[];let any=false;
+    const mid=(a,b)=>{if(Math.hypot(P[a*3]-P[b*3],P[a*3+1]-P[b*3+1],P[a*3+2]-P[b*3+2])<=L)return-1;any=true;const k=a<b?a*2097152+b:b*2097152+a;let m=mids.get(k);if(m===undefined){m=P.length/3;mids.set(k,m);A.forEach((v,j)=>{const z=j===2?2:3;for(let i=0;i<z;i++)v.push((v[a*z+i]+v[b*z+i])/2)})}return m};
+    for(let i=0;i<idx.length;i+=3){let[a,b,c]=[idx[i],idx[i+1],idx[i+2]],x=mid(a,b),y=mid(b,c),z=mid(c,a);const n=(x>=0)+(y>=0)+(z>=0);
+      if(!n)out.push(a,b,c);else if(n===3)out.push(a,x,z,x,b,y,z,y,c,x,y,z);
+      else{while(n===1?x<0:z>=0)[a,b,c,x,y,z]=[b,c,a,y,z,x];if(n===1)out.push(a,x,c,x,b,c);else out.push(x,b,y,a,x,y,a,y,c)}}
+    idx=out;if(!any)break}
+  const o=new THREE.BufferGeometry();['position','normal','uv'].forEach((n,j)=>o.setAttribute(n,new THREE.Float32BufferAttribute(A[j],j===2?2:3)));o.setIndex(idx);return o}
+// Uses the light stored in each corner in place of an even glow. Values are saved as square roots, up to LIGHT.
+const LIGHT=4,litSeen=new Map();
+function lit(m){if(litSeen.has(m))return litSeen.get(m);const c=m.clone();c.clippingPlanes=m.clippingPlanes;c.vertexColors=true;c.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <color_vertex>','vColor=color*color*4.;');s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','').replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\nirradiance=vColor*PI;iblIrradiance=vec3(0.);radiance*=clamp(dot(vColor,vec3(.45)),.06,1.);')};c.customProgramCacheKey=()=>'lit';litSeen.set(m,c);return c}
+const order=['house','onWall','caps','inside','roof'];
+// Gets every piece ready: swaps materials for photo ones, sizes them, splits them. Same order every time, because light.webp follows it.
+function prepare(parts,swap){const all=[];for(const n of order){parts[n].updateMatrixWorld(true);parts[n].traverse(o=>{if(!o.isMesh)return;if(Array.isArray(o.material))o.material=o.material.map(m=>swap.get(m)??m);else{o.material=swap.get(o.material)??o.material;if(!o.geometry.attributes.uv)o.geometry.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count*2),2));if(o.material.userData.metres)realSize(o.geometry,o.material);if(!o.material.isMeshBasicMaterial)o.geometry=split(o.geometry,o.userData.step??(o.userData.floor?.11:.24))}if(Array.isArray(o.material)){const g=o.geometry,big=split(g,.15);
+    // one material per side of a wall: keep the sides apart
+    big.clearGroups();const nn=big.attributes.normal,ix=big.index.array,by=[[],[],[],[],[],[]];for(let i=0;i<ix.length;i+=3){const a=ix[i],x=nn.getX(a),y=nn.getY(a),z=nn.getZ(a);by[x>.5?0:x<-.5?1:y>.5?2:y<-.5?3:z>.5?4:5].push(ix[i],ix[i+1],ix[i+2])}let at=0;big.setIndex(by.flat());by.forEach((b,i)=>{big.addGroup(at,b.length,i);at+=b.length});o.geometry=big}
+    all.push(o)})}return all}
+// Puts the stored light on the pieces. Returns false when light.webp is for an older shape of the house.
+function shine(all,bytes){const n=all.reduce((s,o)=>s+(o.material.isMeshBasicMaterial?0:o.geometry.attributes.position.count),0);if(!bytes||Math.ceil(n/1024)*3072!==bytes.length){console.warn('light.webp does not match: run tools/light.py',bytes?.length,n*3);return false}let at=0;for(const o of all){if(o.material.isMeshBasicMaterial)continue;const k=o.geometry.attributes.position.count*3,c=new Float32Array(k);for(let i=0;i<k;i++)c[i]=bytes[at+i]/255;at+=k;o.geometry.setAttribute('color',new THREE.BufferAttribute(c,3));o.material=Array.isArray(o.material)?o.material.map(lit):lit(o.material)}return true}
+
+// light.webp is numbers kept as a picture: three per corner, read back exactly.
+async function stored(url){const i=new Image();i.src=url;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);const d=g.getImageData(0,0,i.width,i.height).data,o=new Uint8Array(i.width*i.height*3);for(let a=0,b=0;a<d.length;a+=4){o[b++]=d[a];o[b++]=d[a+1];o[b++]=d[a+2]}return o}
+
+export {stored,photo,prepare,shine,LIGHT,order,join,clip,seed,rnd,paint,slab,tFloor,tWet,tDark,tYard,tRug,wood,tTeak,tDoor,tAsh,tOak,tCurt,tCush,tCane,tArt,tLeafArt,tMat,tFence,tRoof,tLat,rep,seen,M,T,cl,cream,grey,capM,white,frame,black,iron,steel,porc,sheet,sofaM,teak,doorM,teakC,whiteC,ash,oak,gold,mirror,glass,glow,curt,sheer,leaf,leaf2,pot,pot2,cane,cush,sage,marble,lime,maroon,house,onWall,caps,inside,roof,skirt,look,begin,add,B,S,C,group,tube,rod,H,W,wall,win,drape,floor,ceil,tiled,XP,XN,ZP,ZN,e,door,jamb,plant,sprig,sink,loo,hose,pane,rail,shower,armchair,bed,shelf,stand,hip,bake};

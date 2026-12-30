@@ -26,3 +26,8 @@ Colours and layout are in `assets/style.css`.
 - **Search.** Add the site to Google Search Console, submit `sitemap.xml`, and create a Google Business Profile.
 
 Fonts: Reem Kufi and Figtree, both SIL Open Font License.
+
+## The Mikocheni 3D house
+
+- `3d/photos/` holds surfaces cut from the owner's photos: floor, rug, painting, curtains, sofa cloth, table, cooker and so on.
+- `3d/light.webp` holds the daylight, worked out in advance. After any change to `3d/mikocheni.js` or `3d/kit.js`, run `python3 tools/light.py` and commit the new file. If it no longer matches the house, the page falls back to plain lighting.

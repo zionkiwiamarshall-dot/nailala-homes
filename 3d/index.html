@@ -60,17 +60,17 @@ let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){wait.t
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.localClippingEnabled=true;
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.02;stage.prepend(R.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.05,160);
-scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.62;
+const pm=new THREE.PMREMGenerator(R),plain=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environment=plain;scene.environmentIntensity=.62;
 const sun=new THREE.DirectionalLight('#fff1dd',2.3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.autoUpdate=false;
 scene.add(sun,sun.target,new THREE.HemisphereLight('#fffaf2','#b9a996',.75));
-const sky=new THREE.Color('#bfe0f2');
+const sky=new THREE.Color('#bfe0f2'),haze=new THREE.Color('#eef3f4');
 
 // ---------- houses are built the first time they are opened
-const makers={mikocheni,tegeta},built={};let hs=null,rooms=[],labels=[];
-function open(key){stopTour();$('#homes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===key));
+const makers={mikocheni,tegeta},built={};let wanted,hs=null,rooms=[],labels=[];
+async function open(key){stopTour();wanted=key;const made=built[key]??=await makers[key]();if(wanted!==key)return;$('#homes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===key));
   $('#back').href=`../${sw?'sw/':''}${key}/`;history.replaceState(null,'','#'+key);
   if(hs)for(const n of['house','onWall','caps','inside','roof'])hs[n].visible=false,scene.remove(hs[n]);
-  if(!built[key]){built[key]=makers[key]()}hs=built[key];rooms=hs.rooms;
+  hs=made;rooms=hs.rooms;R.toneMapping=hs.real?THREE.NeutralToneMapping:THREE.ACESFilmicToneMapping;R.toneMappingExposure=hs.real?1.15:1.02;scene.environment=plain;scene.environmentIntensity=.62;
   for(const n of['house','onWall','caps','inside','roof'])scene.add(hs[n]);hs.house.visible=true;
   const[a,b,c,d]=hs.box,r=Math.max(c-a,d-b)*.62+2;sun.target.position.set((a+c)/2,0,(b+d)/2);sun.position.set((a+c)/2+10,15,(b+d)/2+11);Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:1,far:50});sun.shadow.camera.updateProjectionMatrix();
   nav.replaceChildren();btn(L('Whole house'),()=>{stopTour();go(-1)},-1);tb=btn(L('Play tour'),()=>tour?stopTour():(tour=1,tb.textContent=L('Stop tour'),next()));tb.id='tour';rooms.forEach((r,i)=>btn(L(r[0]),()=>{stopTour();go(i)},i));
@@ -92,15 +92,18 @@ function go(i,quick){at=i;document.body.classList.toggle('in',i>=0);[...nav.chil
   const b=nav.querySelector(`[data-i="${i}"]`);b&&nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2,behavior:calm?'auto':'smooth'});
   $('h1').textContent=L(i<0?hs.name:rooms[i][0]);say.textContent=L(i<0?'Drag to turn it. Tap a room to step inside.':rooms[i][3]);
   const p=i<0?homePos():new THREE.Vector3(...rooms[i][1]),t=i<0?mid():new THREE.Vector3(...rooms[i][2]);
-  orbit.enabled=false;const d=t.clone().sub(p).normalize();
+  reflect(i);orbit.enabled=false;const d=t.clone().sub(p).normalize();
   const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(p,t,new THREE.Vector3(0,1,0)));
   yaw=Math.atan2(-d.x,-d.z);pitch=Math.asin(d.y);
   fly={t:quick||calm?1:0,p0:cam.position.clone(),p1:p.clone(),q0:cam.quaternion.clone(),q1:q,c0:clip.constant,c1:i<0?1.35:H+1,f0:cam.fov,f1:i<0?40:cam.aspect<1?78:66}}
+// What shiny things in a room reflect: the room itself, captured once from its middle.
+const seen=new Map(),eye=new THREE.CubeCamera(.05,60,new THREE.WebGLCubeRenderTarget(256,{type:THREE.HalfFloatType}));
+function reflect(i){if(!hs.real||i<0){scene.environment=plain;scene.environmentIntensity=.3;return}const k=hs.name+i;if(!seen.has(k)){const c=clip.constant,v=['caps','onWall','inside','roof'].map(n=>hs[n].visible),b=scene.background;clip.constant=H+1;hs.caps.visible=hs.roof.visible=false;hs.onWall.visible=hs.inside.visible=true;scene.background=haze;scene.environment=plain;const r=rooms[i],m=r[4]??[r[1][0],r[1][2]];eye.position.set((m[0]+r[1][0])/2,1.35,(m[1]+r[1][2])/2);const s=sun.intensity;sun.intensity=0;eye.update(R,scene);sun.intensity=s;seen.set(k,pm.fromCubemap(eye.renderTarget.texture).texture);clip.constant=c;['caps','onWall','inside','roof'].forEach((n,j)=>hs[n].visible=v[j]);scene.background=b}scene.environment=seen.get(k);scene.environmentIntensity=1}
 function step(dt){
   if(fly){fly.t=Math.min(1,fly.t+dt/1.25);const k=fly.t*fly.t*(3-2*fly.t);cam.position.lerpVectors(fly.p0,fly.p1,k);cam.quaternion.slerpQuaternions(fly.q0,fly.q1,k);clip.constant=fly.c0+(fly.c1-fly.c0)*k;cam.fov=fly.f0+(fly.f1-fly.f0)*k;cam.updateProjectionMatrix();
     if(fly.t===1){fly=null;if(at<0){orbit.target.copy(mid());orbit.enabled=true;orbit.update()}}dirty=true}
   else if(at<0&&orbit.update())dirty=true;
-  const cut=clip.constant<2.6,out=at>=0&&!rooms[at][4]||rooms[at]?.[0]==='Garden';hs.caps.visible=clip.constant<1.5;hs.onWall.visible=!cut;hs.inside.visible=!cut&&!out;hs.roof.visible=!cut&&out;scene.background=cut?null:sky}
+  const cut=clip.constant<2.6,out=at>=0&&!rooms[at][4]||rooms[at]?.[0]==='Garden';hs.caps.visible=clip.constant<1.5;hs.onWall.visible=!cut;hs.inside.visible=!cut&&!out;hs.roof.visible=!cut&&out;scene.background=cut?null:hs.real&&!out?haze:sky;if(hs.real)sun.intensity=cut?.9:out?2.2:0;else sun.intensity=2.3}
 const walk=p=>{fly={t:0,p0:cam.position.clone(),p1:new THREE.Vector3(p.x,Math.max(0,p.y)+1.58,p.z),q0:cam.quaternion.clone(),q1:cam.quaternion.clone(),c0:clip.constant,c1:clip.constant,f0:cam.fov,f1:cam.fov}};
 // drag to look, tap the floor to walk, pinch or wheel to zoom
 const pts=new Map();let moved=0,pinch=0;const el=R.domElement;
@@ -123,6 +126,6 @@ function size(){W=stage.clientWidth;Hh=stage.clientHeight;if(!W||!Hh)return;R.se
 const watch=new ResizeObserver(size);watch.observe(stage);size();
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!hs)return;step(dt);const s=[hs.name,hs.caps.visible,hs.onWall.visible,hs.inside.visible,hs.roof.visible].join();if(s!==state){state=s;sun.shadow.needsUpdate=true;dirty=true}if(!dirty)return;dirty=false;R.render(scene,cam);place();wait.remove()}
-setTimeout(()=>{open(location.hash==='#tegeta'?'tegeta':'mikocheni');R.setAnimationLoop(frame)},60);
+setTimeout(()=>{open(location.hash==='#tegeta'?'tegeta':'mikocheni').catch(e=>{console.error(e);wait.textContent=sw?'Nyumba haikufunguka. Angalia mtandao wako, kisha fungua ukurasa upya.':'The house did not load. Check your connection, then reload the page.'});R.setAnimationLoop(frame)},60);
 globalThis.house3d={go,open,info:()=>R.info.render};
 </script></body></html>
