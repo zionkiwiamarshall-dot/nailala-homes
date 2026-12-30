@@ -1,7 +1,7 @@
 """Works out how daylight spreads through a 3D house and saves it as 3d/light-<house>.webp.
 
 Run this after any change to 3d/<house>.js, 3d/real.js or 3d/kit.js:   python3 tools/light.py mikocheni
-Needs: pip install playwright embreex numpy scipy pillow   (and a copy of three.js, see THREE below)
+Then run python3 tools/build3d.py. Needs: npm install, and pip install playwright embreex numpy scipy pillow
 """
 import base64, functools, http.server, json, os, sys, threading
 import numpy as np
@@ -13,7 +13,7 @@ import embreex.rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-THREE = os.environ.get('THREE_DIR', '/tmp/m3/node_modules/three')   # npm install three@0.170.0
+THREE = os.path.join(ROOT, 'node_modules/three')
 HOUSE = sys.argv[1]
 RAYS, BOUNCES, TOP = int(os.environ.get('RAYS', 384)), 5, 4.0
 rng = np.random.default_rng(1)
@@ -30,14 +30,12 @@ def dump():
         def log_message(self, *a): pass
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=ROOT))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    def cdn(r):
-        r.fulfill(body=open(THREE + r.request.url.split('three@0.170.0')[1]).read(), content_type='text/javascript')
+    page = '<!doctype html><script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>'
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         g = b.new_page()
-        g.route('**/cdn.jsdelivr.net/**', cdn); g.route('**/fonts.g*/**', lambda r: r.abort())
-        g.goto(f'http://127.0.0.1:{srv.server_port}/3d/#mikocheni')
-        g.wait_for_selector('#wait', state='detached', timeout=90000)
+        g.route('**/3d/bake.html', lambda r: r.fulfill(body=page, content_type='text/html'))
+        g.goto(f'http://127.0.0.1:{srv.server_port}/3d/bake.html')
         out = g.evaluate(DUMP, HOUSE); b.close()
     return out
 
@@ -127,6 +125,8 @@ def main():
         if m['clear'] and not m['glass']: light[s] = np.maximum(light[s], 1.5 if m['two'] else 0)
     out = np.clip(np.round(np.sqrt(np.clip(light, 0, TOP) / TOP) * 127) * 2, 0, 254).astype(np.uint8)
     rows = -(-len(out) // 1024); pic = np.zeros((rows * 1024, 3), np.uint8); pic[:len(out)] = out
-    f = ROOT + f'/3d/light-{HOUSE}.webp'; Image.fromarray(pic.reshape(rows, 1024, 3)).save(f, lossless=True, quality=100, method=6); print(os.path.basename(f), os.path.getsize(f) // 1024, 'KB')
+    f = ROOT + f'/3d/light-{HOUSE}.webp'; a = pic.reshape(rows, 1024, 3).astype(int); co = a[..., 0] - a[..., 2]; t = a[..., 2] + co / 2; cg = a[..., 1] - t   # brightness, then coarser tint
+    tint = lambda c: np.clip(np.round(c / 6) * 3 + 128, 0, 255)
+    Image.fromarray(np.dstack([np.round((t + cg / 2) / 2) * 2, tint(co), tint(cg)]).clip(0, 255).astype(np.uint8)).save(f, lossless=True, quality=100, method=6); print(os.path.basename(f), os.path.getsize(f) // 1024, 'KB')
 
 main()

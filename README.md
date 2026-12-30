@@ -32,4 +32,9 @@ Fonts: Source Serif 4 (headings), Figtree (text) and Reem Kufi (logo), all SIL O
 
 - Each house is one file: `3d/mbezi-beach.js`, `3d/mikocheni.js`, `3d/mbezi.js`, `3d/tegeta.js`. Shared pieces are in `3d/kit.js` and `3d/real.js`.
 - `3d/photos/` holds surfaces cut from the owner's photos: floors, rugs, paintings, curtains, cookers and so on (`mb-` Mbezi Beach, `mz-` Mbezi, `tg-` Tegeta, no prefix Mikocheni).
-- `3d/light-<house>.webp` holds the daylight, worked out in advance. After changing a house, run `python3 tools/light.py <house>` and commit the new file. After changing `kit.js` or `real.js`, run it for all four. If the light no longer matches a house, that house falls back to plain lighting.
+- `3d/light-<house>.webp` holds the daylight, worked out in advance. After changing a house, run `python3 tools/light.py <house>`. After changing `kit.js` or `real.js`, run it for all four. If the light no longer matches a house, that house falls back to plain lighting.
+- `3d/app/` is what visitors download: the viewer packed into a few small files. After any change in `3d/`, run `npm install` (once), `python3 tools/build3d.py`, then `python3 build.py`, and commit the result.
+
+## Prices
+
+Each home's `rate` in `build.py` is in dollars. The site shows shillings first, worked out from `SHILLINGS`, with dollars beside them. Update `SHILLINGS` and `SHILLINGS_DATE` when the rate moves. `SHOW_DOLLARS = False` removes every dollar amount.

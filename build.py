@@ -8,6 +8,7 @@ import base64
 import hashlib
 import io
 import json
+import re
 from datetime import date
 from html import escape
 from pathlib import Path
@@ -27,14 +28,22 @@ PHONES = [("+255712030558", "+255 712 030 558"), ("+255765307217", "+255 765 307
 INSTAGRAM = "https://www.instagram.com/nailala.homes/"
 RATINGS_DATE = "December 2026"
 
+# Nightly prices are set in dollars ("rate" on each home) and shown in shillings.
+# Update these two together: https://www.bot.go.tz/ExchangeRate/excRates (USD, mean rate).
+SHILLINGS = 2783.66
+SHILLINGS_DATE = "30 December 2026"
+# Tanzania's 2025 currency rules say prices must be advertised in shillings.
+# Set this to False to take the dollar amounts off the whole site.
+SHOW_DOLLARS = True
+
 CDN = "https://a0.muscache.com/im/pictures/hosting/Hosting-"
 
 # Each photo is (file, width, height, description). To use your own files, put
-# them in the photos/ folder and write "photos/tegeta-1.jpg" as the file. A smaller
-# "photos/tegeta-1-480.jpg", if there is one, is used on phones.
+# them in the photos/ folder and write "photos/tegeta-1.jpg" as the file. The lighter
+# WebP copies the pages use are made by this script. Replacing a photo? Delete its old .webp copies.
 HOMES = [
     {
-        # Guest numbers, price, wifi and air conditioning are left out until the owner confirms them.
+        # Guest numbers, wifi and air conditioning are left out until the owner confirms them.
         "model": True,
         "tags": ["garden"],
         "around": ["Mbezi Beach", "Kunduchi Beach", "Shoppers Plaza Mbezi"],
@@ -48,6 +57,7 @@ HOMES = [
             "One bedroom sits under the dome, with curved walls and a row of paintings above the bed. There is a second bedroom, and two bathrooms with blue patterned tiles. Outside, woven chairs are set out on the grass near a big shade tree.",
         ],
         "nearby": "Mbezi Beach is on the coast, north of the city centre.",
+        "rate": 120,
         "facts": ["2 bedrooms", "2 bathrooms", "Garden seating"], "sleeps": None, "beds": 2, "baths": 2,
         "amenities": ["Garden seating", "Kitchen", "Washing machine", "TV"],
         "photos": [
@@ -79,7 +89,7 @@ HOMES = [
         "slug": "mikocheni", "area": "Mikocheni", "kind": "House",
         "name": "Mikocheni house",
         "title": "Mikocheni Furnished House, Dar es Salaam | 2-Bedroom Short Stay",
-        "meta": "Furnished two-bedroom house in Mikocheni B, Dar es Salaam, for $70 per night. Fast wifi, desk, air conditioning, kitchen and parking. Book on WhatsApp.",
+        "meta": "Furnished two-bedroom house in Mikocheni B, Dar es Salaam, for {price}. Fast wifi, desk, air conditioning, kitchen and parking. Book on WhatsApp.",
         "lead": "A two-bedroom house in Mikocheni B, set up for remote work and longer stays.",
         "body": [
             "You have the whole front house: two bedrooms, a living room, a full kitchen and a proper desk. The kitchen has a gas cooker, microwave, fridge, pots and dishes. There is parking inside the gate for one car.",
@@ -119,6 +129,7 @@ HOMES = [
         ],
         "nearby": "Mbezi is north of the city centre, past Kawe, on the coastal side of Dar es Salaam.",
         # Bedrooms are left out on purpose: the owner's listing says both 2 and 3.
+        "rate": 50,
         "facts": ["Sleeps 4", "Private garden", "Backup power"], "sleeps": 4, "beds": None, "baths": None,
         "amenities": ["Backup generator", "Garden and patio", "Wifi", "Air conditioning", "Kitchen", "Desk", "TV", "Washing machine", "Free parking", "Pets welcome"],
         "rating": ("4.61", 18), "airbnb": "https://www.airbnb.com/rooms/962275831927918878",
@@ -150,6 +161,7 @@ HOMES = [
             "The garden is the reason to come: lawn, palms, bougainvillea and a grill for eating outside. A screened porch leads in from the driveway. There is 24-hour security, and pets are welcome.",
         ],
         "nearby": "Kunduchi's beach, supermarkets, bars and restaurants are about five minutes away.",
+        "rate": 65,
         "facts": ["Sleeps 5", "3 bedrooms", "2 bathrooms"], "sleeps": 5, "beds": 3, "baths": 2,
         "amenities": ["Large garden", "24-hour security", "Outdoor grill", "Wifi", "Air conditioning", "Kitchen", "Desk", "TV", "Washing machine", "Free parking", "Pets welcome"],
         "rating": ("5.0", 4), "airbnb": "https://www.airbnb.com/rooms/1338243933047704816",
@@ -229,9 +241,20 @@ def ask(home):
 
 def photo_url(home, p, width, base=""):
     if "/" in p[0]:
-        small = p[0].replace(".jpg", "-480.jpg")
-        return base + (small if width <= 480 and (ROOT / small).exists() else p[0])
+        return base + p[0]
     return f"{CDN}{home['id']}/original/{p[0]}.jpeg?im_w={width}"
+
+
+def light(p, width=0):
+    """The WebP copy of a local photo, made here if it is missing. It is about a third smaller than the JPEG."""
+    source = ROOT / p[0]
+    copy = source.with_name(source.stem + (f"-{width}" if width else "") + ".webp")
+    if not copy.exists():
+        photo = Image.open(source).convert("RGB")
+        if width:
+            photo = photo.resize((width, round(width * photo.height / photo.width)), Image.LANCZOS)
+        photo.save(copy, "WEBP", quality=80, method=6)
+    return "photos/" + copy.name
 
 
 def blur(p):
@@ -248,21 +271,38 @@ def img(home, p, sizes, base="", eager=False, wait=False):
     srcset = ""
     if "/" not in p[0]:
         srcset = ' srcset="' + ", ".join(f"{e(photo_url(home, p, w))} {w}w" for w in (480, 720, 960, 1200)) + f'" sizes="{sizes}"'
-    elif (ROOT / p[0].replace(".jpg", "-480.jpg")).exists():
-        srcset = f' srcset="{photo_url(home, p, 480, base)} 480w, {photo_url(home, p, 1200, base)} {p[1]}w" sizes="{sizes}"'
+        src = photo_url(home, p, 720)
+    else:
+        src = base + light(p)
+        files = [(light(p, 480), 480), (light(p), p[1])]
+        # A sharper, larger copy for the opening photos on big screens.
+        large = ROOT / p[0].replace(".jpg", "-large.webp")
+        if sizes == "100vw" and large.exists():
+            files.append(("photos/" + large.name, Image.open(large).width))
+        srcset = ' srcset="' + ", ".join(f"{base}{f} {w}w" for f, w in files) + f'" sizes="{sizes}"'
     # wait: site.js loads it once the page is ready, so it never holds up the photos on screen.
     if wait:
         srcset = srcset.replace(" srcset=", " data-srcset=")
-        return f'<img data-src="{e(photo_url(home, p, 720, base))}"{srcset} width="{p[1]}" height="{p[2]}" alt=""{blur(p)}>'
+        return f'<img data-src="{e(src)}"{srcset} width="{p[1]}" height="{p[2]}" alt=""{blur(p)}>'
     load = {True: 'fetchpriority="high"', None: "", False: 'loading="lazy"'}[eager]
-    return (f'<img src="{e(photo_url(home, p, 720, base))}"{srcset} width="{p[1]}" height="{p[2]}" '
+    return (f'<img src="{e(src)}"{srcset} width="{p[1]}" height="{p[2]}" '
             f'alt="{e(T(p[3]))}, {e(home["area"])}, Dar es Salaam" {load}{blur(p)}>')
+
+
+def shillings(home):
+    """The nightly price in shillings, to the nearest thousand."""
+    return round(home["rate"] * SHILLINGS / 1000) * 1000
+
+
+def nightly(home):
+    return T("TSh {amount} per night", amount=f"{shillings(home):,}")
 
 
 def price(home):
     if not home.get("rate"):
         return ""
-    return f'<p class="price">{T("${rate} per night", rate=home["rate"])}</p>'
+    dollars = f' <span>{T("about ${rate}", rate=home["rate"])}</span>' if SHOW_DOLLARS else ""
+    return f'<p class="price">{nightly(home)}{dollars}</p>'
 
 
 def icon(path):
@@ -271,7 +311,7 @@ def icon(path):
 
 def strip(home, base=""):
     items = "".join(
-        f'<li><button type="button" class="shot" data-full="{e(photo_url(home, p, 1200, base))}" data-alt="{e(T(p[3]))}">'
+        f'<li><button type="button" class="shot" data-full="{e(base + light(p) if "/" in p[0] else photo_url(home, p, 1200))}" data-alt="{e(T(p[3]))}">'
         f'{img(home, p, "(min-width: 60rem) 27vw, 74vw", base)}</button></li>' for p in home["photos"])
     label = e(T("Photos of the {name}", name=T(home["name"])))
     controls = (f'<button type="button" data-go="-1" aria-label="{T("Previous")}">{icon("M15 5l-7 7 7 7")}</button>'
@@ -298,7 +338,9 @@ def model_link(home, assets=""):
     if not home.get("model"):
         return ""
     lang = "?lang=sw" if LANG == "sw" else ""
-    return f'<a class="btn model" href="{assets}3d/{lang}#{home["slug"]}">{T("See it in 3D")}</a>'
+    page = (ROOT / "3d/index.html").read_text()   # its files, so site.js can fetch them early
+    code = re.findall(r'(?:href|src)="(app/[^"]+)"', page) + re.findall(rf'"{home["slug"]}":"(app/[^"]+)"', page)
+    return f'<a class="btn model" data-code="{" ".join(f"{assets}3d/{c}" for c in code)}" data-light="{assets}3d/light-{home["slug"]}.webp" href="{assets}3d/{lang}#{home["slug"]}">{T("See it in 3D")}</a>'
 
 
 def grouped(home):
@@ -312,7 +354,7 @@ def page_data():
     """Names, rates and wording that site.js needs, in the page's language."""
     data = {
         "wa": WHATSAPP,
-        "homes": {h["slug"]: {"name": T(h["name"]), "rate": h.get("rate")} for h in HOMES},
+        "homes": {h["slug"]: {"name": T(h["name"]), "rate": shillings(h), "usd": h["rate"] if SHOW_DOLLARS else 0} for h in HOMES},
         "the": "the " if LANG == "en" else "",
         "and": T("and"),
         "save": T("Save"), "saved": T("Saved"),
@@ -320,7 +362,8 @@ def page_data():
         "savedMessage": T("Hello Nailala Homes, I'd like to ask about these homes: {names}."),
         "match": T("Homes that match: {n}"),
         "none": T("No home has all of these. Try removing one."),
-        "total": T("Nights: {nights}. At ${rate} per night, that is about ${total}. We confirm the final price on WhatsApp."),
+        "total": T("Nights: {nights}. At TSh {rate} per night, that is TSh {total}{usd}. We confirm the final price on WhatsApp."),
+        "about": T(", about ${amount}"),
         "copied": T("Link copied"),
     }
     return '<script type="application/json" id="data">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
@@ -460,7 +503,7 @@ def build_index():
     views = "".join(img(h, h["photos"][0], "100vw", base=root, eager=True, wait=i > 0) for i, h in enumerate(HOMES))
     captions = "".join(
         f'<a href="{h["slug"]}/"><b>{cap(T(h["name"]))}</b><span>{", ".join(T(f) for f in h["facts"][:2])}</span>'
-        f'{"<span>" + T("${rate} per night", rate=h["rate"]) + "</span>" if h.get("rate") else ""}</a>' for h in HOMES)
+        f'{"<span>" + nightly(h) + "</span>" if h.get("rate") else ""}</a>' for h in HOMES)
     marks = "".join(f'<button type="button" aria-label="{e(cap(T(h["name"])))}"><i></i></button>' for h in HOMES)
     options = "".join(f'<option value="{h["slug"]}">{cap(T(h["name"]))}</option>' for h in HOMES)
     body = f"""
@@ -491,7 +534,7 @@ def build_index():
     <p class="found" aria-live="polite"></p>
   </div>
   {homes}
-  <p class="note">{T("Guest ratings are from Airbnb, {when}.", when=T(RATINGS_DATE))}</p>
+  <p class="note">{T("Guest ratings are from Airbnb, {when}.", when=T(RATINGS_DATE))}{" " + T("Prices are worked out at the Bank of Tanzania rate of {when}.", when=T(SHILLINGS_DATE)) if SHOW_DOLLARS else ""}</p>
 </section>
 {enquiry()}
 <section class="faq" id="questions">
@@ -564,7 +607,7 @@ def build_home(h):
     root = SITE + ("sw/" if LANG == "sw" else "")
     url = f"{root}{h['slug']}/"
     place = {
-        "@type": h["kind"], "@id": url + "#home", "name": f"{cap(T(h['name']))}, Dar es Salaam", "url": url, "description": T(h["meta"]),
+        "@type": h["kind"], "@id": url + "#home", "name": f"{cap(T(h['name']))}, Dar es Salaam", "url": url, "description": T(h["meta"], price=nightly(h)),
         "image": [photo_url(h, p, 1200, SITE) for p in h["photos"]],
         "address": {"@type": "PostalAddress", "streetAddress": h["area"], "addressLocality": "Dar es Salaam", "addressCountry": "TZ"},
         "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": T(a), "value": True} for a in h["amenities"]],
@@ -577,11 +620,11 @@ def build_home(h):
     offer = []
     if h.get("rate"):
         offer = [{"@type": "Offer", "url": url, "offeredBy": {"@id": SITE + "#business"}, "itemOffered": {"@id": url + "#home"},
-                  "priceSpecification": {"@type": "UnitPriceSpecification", "price": h["rate"], "priceCurrency": "USD", "unitCode": "DAY"}}]
+                  "priceSpecification": {"@type": "UnitPriceSpecification", "price": shillings(h), "priceCurrency": "TZS", "unitCode": "DAY"}}]
     schema = [BUSINESS, place, *offer, {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Nailala Homes", "item": root},
         {"@type": "ListItem", "position": 2, "name": cap(T(h["name"])), "item": url}]}]
-    return page(title=T(h["title"]), meta=T(h["meta"]), path=h["slug"] + "/", base=base, body=body,
+    return page(title=T(h["title"]), meta=T(h["meta"], price=nightly(h)), path=h["slug"] + "/", base=base, body=body,
                 image=photo_url(h, h["photos"][0], 1200, SITE), schema=schema)
 
 

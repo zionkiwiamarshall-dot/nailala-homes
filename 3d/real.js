@@ -1,6 +1,6 @@
 // What the photo-real houses share: surfaces cut from the owner's photos, soft furniture, round walls, and the stored daylight.
 import * as THREE from 'three';
-import {photo,prepare,shine,stored,bake,add,B,S,C,rod,tube,group,black,sheet,steel,M,T,onWall,caps,look,house,clip,H,XP} from './kit.js';
+import {surfaces,photo,prepare,shine,stored,bake,add,B,S,C,rod,tube,group,black,sheet,steel,M,T,onWall,caps,look,house,clip,H,XP} from './kit.js';
 export const real=(map,rough,metres,o={})=>{const m=T(map,rough,o);if(metres)m.userData.metres=metres;return m};
 export const photos=async list=>Object.fromEntries(await Promise.all(list.map(async([n,x,y])=>[n.replace(/^..-/,''),await photo(n,x,y)])));
 // White net curtain with the grey honeycomb bands.
@@ -34,4 +34,4 @@ export function aircon(x,z,ry,tone='#f4f3ec'){const g=group(x,0,z,ry,onWall);S(.
 export function roundWall(cx,cz,r,t,m,holes,from=0,to=360,h=H){const rad=Math.PI/180,sector=(a,b,y0,y1,mat,p,hh=y1-y0)=>{if(b-a<.05||hh<.005)return;const s=new THREE.Shape(),n=Math.max(2,Math.ceil((b-a)/5));for(let i=0;i<=n;i++){const q=(a+(b-a)*i/n)*rad;s[i?'lineTo':'moveTo'](Math.cos(q)*(r+t),-Math.sin(q)*(r+t))}for(let i=n;i>=0;i--){const q=(a+(b-a)*i/n)*rad;s.lineTo(Math.cos(q)*r,-Math.sin(q)*r)}const g=new THREE.ExtrudeGeometry(s,{depth:hh,bevelEnabled:false}),P=g.attributes.position,N=g.attributes.normal;for(let i=0;i<P.count;i++){if(Math.abs(N.getZ(i))>.5)continue;const l=Math.hypot(P.getX(i),P.getY(i)),d=(N.getX(i)*P.getX(i)+N.getY(i)*P.getY(i))/l;if(Math.abs(d)>.7)N.setXYZ(i,Math.sign(d)*P.getX(i)/l,Math.sign(d)*P.getY(i)/l,0)}const o=add(g,mat,cx,y0,cz,p,p!==caps);o.rotation.x=-XP;return o};
 const cap=M('#4b4a45',.9),put=(a,b,y0,y1)=>{sector(a,b,y0,y1,m);if(y0<1.35&&y1>1.35)sector(a,b,1.345,1.357,cap,caps)};let at=from;for(const[a,b,y0,y1]of holes){put(at,a,0,h);put(a,b,0,y0);put(a,b,y1,h);at=b}put(at,to,0,h);return sector}
 // Fits photo surfaces and stored light, then joins the pieces. raw: hand the pieces to tools/light.py instead.
-export async function finish(parts,swap,key,raw,o){const all=prepare(parts,swap);if(raw)return{all,...o};const ok=shine(all,await stored(`./light-${key}.webp`).catch(()=>null));for(const g of Object.values(parts))bake(g);return ok}
+export async function finish(parts,swap,key,raw,o){const light=raw?null:stored(`light-${key}.webp`).catch(()=>null),all=prepare(parts,swap);if(raw){await Promise.all(surfaces.waiting);return{all,...o}}const ok=shine(all,await light);for(const g of Object.values(parts))bake(g);return ok}

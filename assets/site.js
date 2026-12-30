@@ -1,6 +1,38 @@
 // Wording, home names and rates for this page, written by build.py.
 const data = JSON.parse(document.querySelector("#data").textContent);
+const money = (amount) => amount.toLocaleString("en-US");
 const fill = (text, values) => text.replace(/{(\w+)}/g, (_, key) => values[key]);
+
+// Photos: when a download drops, its blurred preview stays and it is tried again.
+const blank = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const lost = new Map();
+function retry(photo) {
+  if (!photo.closest(".views, .doors, .strip, .viewer") || photo.src === blank) return;
+  const was = lost.get(photo) || { src: photo.src, srcset: photo.srcset, tries: 0 };
+  lost.set(photo, was);
+  photo.classList.add("lost");
+  photo.removeAttribute("srcset");
+  photo.src = blank;
+  if (was.tries < 5) setTimeout(() => again(photo), 600 * 2 ** was.tries++);
+}
+function again(photo) {
+  const was = lost.get(photo);
+  if (!was || photo.src !== blank) return;
+  const fresh = (url) => url + (url.includes("?") ? "&" : "?") + "again=" + was.tries;
+  if (was.srcset) photo.srcset = was.srcset.split(", ").map((part) => { const [url, size] = part.split(" "); return `${fresh(url)} ${size}`; }).join(", ");
+  photo.src = fresh(was.src);
+}
+document.addEventListener("error", ({ target }) => { if (target.tagName === "IMG") retry(target); }, true);
+document.addEventListener("load", ({ target }) => {
+  if (target.tagName !== "IMG" || target.src === blank) return;
+  target.classList.remove("lost");
+  lost.delete(target);
+}, true);
+document.querySelectorAll("img").forEach((photo) => { if (photo.currentSrc && photo.loading !== "lazy" && photo.complete && !photo.naturalWidth) retry(photo); });
+// Back online or back on the page: fetch whatever is still missing.
+const recover = () => { if (!document.hidden) lost.forEach((was, photo) => { was.tries = Math.min(was.tries, 2); again(photo); }); };
+addEventListener("online", recover);
+document.addEventListener("visibilitychange", recover);
 
 // Date form: checks the dates, then opens WhatsApp with the message written out.
 document.querySelectorAll("form[data-wa]").forEach((form) => {
@@ -22,10 +54,10 @@ document.querySelectorAll("form[data-wa]").forEach((form) => {
   // Shows a running total for homes that have a nightly rate.
   const total = form.querySelector(".total");
   form.addEventListener("input", () => {
-    const rate = data.homes[home.selectedOptions[0].dataset.slug]?.rate;
+    const { rate, usd } = data.homes[home.selectedOptions[0].dataset.slug] || {};
     const nights = Math.round((Date.parse(to.value) - Date.parse(from.value)) / 86400000);
     total.hidden = !(rate && nights > 0);
-    if (!total.hidden) total.textContent = fill(data.total, { nights, rate, total: (rate * nights).toLocaleString("en-US") });
+    if (!total.hidden) total.textContent = fill(data.total, { nights, rate: money(rate), total: money(rate * nights), usd: usd ? fill(data.about, { amount: money(usd * nights) }) : "" });
   });
 
   form.addEventListener("submit", (event) => {
@@ -50,6 +82,7 @@ function show(i) {
   at = (i + shots.length) % shots.length;
   const { full, alt } = shots[at].dataset;
   const image = viewer.querySelector("img");
+  lost.delete(image);
   image.src = full;
   image.alt = alt;
   viewer.querySelector("p").textContent = `${alt} (${at + 1} / ${shots.length})`;
@@ -139,7 +172,7 @@ if (hero) {
   setInterval(() => {
     const next = views[(turn + 1) % views.length];
     const busy = hero.querySelector(".intro").contains(document.activeElement);
-    if (playing && seen && !busy && !document.hidden && next.complete && next.naturalWidth && Date.now() - since > 6000) face(turn + 1);
+    if (playing && seen && !busy && !document.hidden && next.complete && next.naturalWidth && !next.classList.contains("lost") && Date.now() - since > 6000) face(turn + 1);
   }, 500);
 
   // The menu turns solid once the photos have scrolled away.
@@ -224,3 +257,11 @@ map?.querySelector("a").addEventListener("click", (event) => {
   map.classList.add("open");
   map.replaceChildren(frame);
 });
+
+// 3D: fetches the viewer's code while the guest reads, and the house as soon as they reach for the button.
+const model = document.querySelector(".btn.model");
+if (model && !navigator.connection?.saveData) {
+  const early = (rel, href, as) => document.head.append(Object.assign(document.createElement("link"), { rel, href, crossOrigin: "anonymous" }, as && { as }));
+  addEventListener("load", () => setTimeout(() => model.dataset.code.split(" ").forEach((file) => early("prefetch", file, "script")), 2500));
+  ["pointerenter", "touchstart", "focus"].forEach((type) => model.addEventListener(type, () => early("prefetch", model.dataset.light, "fetch"), { once: true, passive: true }));
+}
