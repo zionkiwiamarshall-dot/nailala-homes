@@ -30,6 +30,8 @@ CDN = "https://a0.muscache.com/im/pictures/hosting/Hosting-"
 # "photos/kawe-1-480.jpg", if there is one, is used on phones.
 HOMES = [
     {
+        "tags": ["pool", "beach", "pets"],
+        "around": ["Kawe Beach", "Mbezi Beach", "Msasani Bay"],
         "slug": "kawe", "area": "Kawe", "kind": "Apartment",
         "name": "Kawe beach apartment",
         "title": "Kawe Beach Apartment, Dar es Salaam | Short Stay with Pool",
@@ -53,6 +55,8 @@ HOMES = [
         ],
     },
     {
+        "tags": ["central", "four"],
+        "around": ["Mlimani City Mall", "Mwenge Woodcarvers Market", "Coco Beach"],
         "slug": "mikocheni", "area": "Mikocheni", "kind": "House",
         "name": "Mikocheni house",
         "title": "Mikocheni Furnished House, Dar es Salaam | 2-Bedroom Short Stay",
@@ -82,6 +86,8 @@ HOMES = [
         ],
     },
     {
+        "tags": ["garden", "power", "pets", "four"],
+        "around": ["Shoppers Plaza Mbezi", "Mbezi Beach", "Kawe Beach"],
         "slug": "mbezi", "area": "Mbezi", "kind": "House",
         "name": "Mbezi garden home",
         "title": "Mbezi Holiday Home, Dar es Salaam | Garden and Backup Power",
@@ -106,6 +112,8 @@ HOMES = [
         ],
     },
     {
+        "tags": ["garden", "pets", "four"],
+        "around": ["Kunduchi Beach", "Kunduchi Wet 'n' Wild", "Bahari Beach"],
         "slug": "tegeta", "area": "Tegeta", "kind": "House",
         "name": "Tegeta garden house",
         "title": "Tegeta Family House, Dar es Salaam | 3 Bedrooms near Kunduchi",
@@ -138,6 +146,13 @@ FAQ = [
     ("Which home should I choose?", "Kawe for the pool and the beach. Mikocheni for work and a central base. Mbezi for a quiet house with backup power. Tegeta for families and groups who want a garden."),
     ("How do I book?", "Send us your dates on WhatsApp. We confirm whether the home is free, give you the price and agree the details with you directly. There is no payment on this website."),
 ]
+
+
+# What guests can filter by. The first word matches "tags" on each home.
+FILTERS = [("pool", "Pool"), ("beach", "Close to the beach"), ("central", "Central, good for work"), ("garden", "Private garden"),
+           ("power", "Backup power"), ("pets", "Pets welcome"), ("four", "Sleeps 4 or more")]
+OUTSIDE = {"Shared pool", "Close to the beach", "Garden and patio", "Large garden", "Outdoor grill", "Free parking"}
+GOOD_TO_KNOW = {"Pets welcome", "Cot on request", "Backup generator", "24-hour security"}
 
 
 # ---------------------------------------------------------------- helpers
@@ -208,6 +223,35 @@ def strip(home, base="", limit=None):
 def rating(home):
     score, n = home["rating"]
     return f'<a class="rating" href="{home["airbnb"]}" rel="noopener">{T("Rated {score} out of 5 by {n} Airbnb guests", score=score, n=n)}</a>'
+
+
+def save_button(home):
+    return f'<button type="button" class="save" data-save="{home["slug"]}" aria-pressed="false" hidden>{T("Save")}</button>'
+
+
+def grouped(home):
+    groups = [("Inside", [a for a in home["amenities"] if a not in OUTSIDE | GOOD_TO_KNOW]),
+              ("Outside", [a for a in home["amenities"] if a in OUTSIDE]),
+              ("Good to know", [a for a in home["amenities"] if a in GOOD_TO_KNOW])]
+    return "".join(f'<h3>{T(name)}</h3><ul class="gets">{"".join(f"<li>{T(a)}</li>" for a in items)}</ul>' for name, items in groups if items)
+
+
+def page_data():
+    """Names, rates and wording that site.js needs, in the page's language."""
+    data = {
+        "wa": WHATSAPP,
+        "homes": {h["slug"]: {"name": T(h["name"]), "rate": h.get("rate")} for h in HOMES},
+        "the": "the " if LANG == "en" else "",
+        "and": T("and"),
+        "save": T("Save"), "saved": T("Saved"),
+        "askSaved": T("Ask about saved homes ({n})"),
+        "savedMessage": T("Hello Nailala Homes, I'd like to ask about these homes: {names}."),
+        "match": T("Homes that match: {n}"),
+        "none": T("No home has all of these. Try removing one."),
+        "total": T("Nights: {nights}. At ${rate} per night, that is about ${total}. We confirm the final price on WhatsApp."),
+        "copied": T("Link copied"),
+    }
+    return '<script type="application/json" id="data">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
 
 def ld(data):
@@ -289,6 +333,7 @@ def page(*, title, meta, path, base, body, image, schema):
   <p></p>
   <div><button type="button" data-step="-1">{T("Previous")}</button><button type="button" data-step="1">{T("Next")}</button><button type="button" data-close>{T("Close")}</button></div>
 </dialog>
+{page_data()}
 <script src="{assets}assets/{asset("site.js")}" defer></script>
 </body>
 </html>
@@ -296,7 +341,7 @@ def page(*, title, meta, path, base, body, image, schema):
 
 
 def enquiry(selected=""):
-    opts = "".join(f'<option value="{T(h["name"])}"{" selected" if h["slug"] == selected else ""}>{cap(T(h["name"]))}</option>' for h in HOMES)
+    opts = "".join(f'<option data-slug="{h["slug"]}" value="{T(h["name"])}"{" selected" if h["slug"] == selected else ""}>{cap(T(h["name"]))}</option>' for h in HOMES)
     return f"""<section class="book" id="book">
   <div>
     <h2>{T("Check your dates")}</h2>
@@ -309,6 +354,7 @@ def enquiry(selected=""):
     <label>{T("Arriving")}<input type="date" name="from" required></label>
     <label>{T("Leaving")}<input type="date" name="to" required></label>
     <label class="wide">{T("Guests")}<input type="number" name="guests" min="1" max="20" value="2" required></label>
+    <p class="total" aria-live="polite" hidden></p>
     <p class="error" role="alert" hidden></p>
     <button class="btn wide" type="submit">{T("Ask on WhatsApp")}</button>
   </form>
@@ -321,17 +367,18 @@ def build_index():
         f'<li class="door {h["slug"]}"><a href="#{h["slug"]}">{img(h, h["photos"][0], "(min-width: 60rem) 23vw, 60vw", base="../" if LANG == "sw" else "", eager=i < 2)}'
         f'<span><b>{h["area"]}</b> {T(h["facts"][0])}</span></a></li>' for i, h in enumerate(HOMES))
     homes = "".join(f"""
-<article class="home {h['slug']}" id="{h['slug']}">
+<article class="home {h['slug']}{' last' if h is HOMES[-1] else ''}" id="{h['slug']}" data-tags="{' '.join(h['tags'])}">
   <div class="about">
     <h3>{cap(T(h['name']))}</h3>
     <p class="lead">{T(h['lead'])}</p>
     <ul class="facts">{''.join(f'<li>{T(f)}</li>' for f in h['facts'])}</ul>
     {price(h)}
     <p>{rating(h)}</p>
-    <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a><a class="more" href="{h['slug']}/">{T("See the {name}", name=T(h["name"]))}</a></p>
+    <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a><a class="more" href="{h['slug']}/">{T("See the {name}", name=T(h["name"]))}</a>{save_button(h)}</p>
   </div>
   {strip(h, "../" if LANG == "sw" else "", 5)}
 </article>""" for h in HOMES)
+    chips = "".join(f'<button type="button" aria-pressed="false" data-tag="{tag}">{T(label)}</button>' for tag, label in FILTERS)
     faq = "".join(f"<details><summary>{e(T(q))}</summary><p>{e(T(a))}</p></details>" for q, a in FAQ)
     body = f"""
 <section class="hero">
@@ -346,6 +393,11 @@ def build_index():
 </section>
 <section class="homes" id="homes">
   <h2>{T("Places to stay in Kawe, Mikocheni, Mbezi and Tegeta")}</h2>
+  <div class="finder" hidden>
+    <p id="finder-label">{T("What matters most for your stay?")}</p>
+    <div role="group" aria-labelledby="finder-label">{chips}</div>
+    <p class="found" aria-live="polite"></p>
+  </div>
   {homes}
   <p class="note">{T("Guest ratings are from Airbnb, {when}.", when=T(RATINGS_DATE))}</p>
 </section>
@@ -367,6 +419,8 @@ def build_index():
 def build_home(h):
     base = "../"
     assets = "../../" if LANG == "sw" else "../"
+    maps = lambda place: "https://www.google.com/maps/search/?api=1&amp;query=" + quote(place + ", Dar es Salaam")
+    around = "".join(f'<li><a href="{maps(place)}" rel="noopener">{e(place)}</a></li>' for place in h["around"])
     others = "".join(
         f'<li class="door {o["slug"]}"><a href="../{o["slug"]}/">{img(o, o["photos"][0], "(min-width: 60rem) 30vw, 60vw", assets)}<span><b>{o["area"]}</b> {T(o["facts"][0])}</span></a></li>'
         for o in HOMES if o is not h)
@@ -378,23 +432,36 @@ def build_home(h):
     <p class="lead">{T(h['lead'])}</p>
     <ul class="facts">{''.join(f'<li>{T(f)}</li>' for f in h['facts'])}</ul>
     {price(h)}
-    <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a><a class="more" href="#book">{T("Check your dates")}</a></p>
+    <p class="acts"><a class="btn" href="{e(ask(h))}" rel="noopener">{T("Ask about {area}", area=h["area"])}</a><a class="more" href="#book">{T("Check your dates")}</a>{save_button(h)}<button type="button" class="share" hidden>{T("Share")}</button></p>
   </div>
-  {strip(h, assets)}
+  <div id="photos">{strip(h, assets)}</div>
 </article>
+<nav class="jump" aria-label="{T("On this page")}">
+  <a href="#photos">{T("Photos")}</a><a href="#about">{T("About this home")}</a><a href="#gets">{T("What you get")}</a><a href="#area">{T("The area")}</a><a href="#book">{T("Check your dates")}</a>
+</nav>
 <section class="detail">
-  <div>
+  <div id="about">
     <h2>{T("About this home")}</h2>
     {''.join(f'<p>{T(p)}</p>' for p in h['body'])}
-    <h2>{T("Staying in {area}", area=h["area"])}</h2>
-    <p>{T(h['nearby'])}</p>
     <h2>{T("Electricity")}</h2>
     <p>{T(FAQ[3][1])}</p>
   </div>
-  <div>
+  <div id="gets">
     <h2>{T("What you get")}</h2>
-    <ul class="gets">{''.join(f'<li>{T(a)}</li>' for a in h['amenities'])}</ul>
+    {grouped(h)}
     <p>{rating(h)}</p>
+  </div>
+</section>
+<section class="area" id="area">
+  <div>
+    <h2>{T("Staying in {area}", area=h["area"])}</h2>
+    <p>{T(h['nearby'])}</p>
+    <h3>{T("Places to look up nearby")}</h3>
+    <ul>{around}</ul>
+  </div>
+  <div class="map" data-map="https://www.google.com/maps?q={quote(h['area'] + ', Dar es Salaam, Tanzania')}&amp;z=13&amp;output=embed" data-title="{e(T("Map of {area}", area=h["area"]))}">
+    <p>{T("The map shows the area, not the exact address.")}</p>
+    <a class="btn" href="{maps(h['area'])}" rel="noopener">{T("Open the map")}</a>
   </div>
 </section>
 {enquiry(h['slug'])}

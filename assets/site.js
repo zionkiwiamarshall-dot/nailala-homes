@@ -1,3 +1,7 @@
+// Wording, home names and rates for this page, written by build.py.
+const data = JSON.parse(document.querySelector("#data").textContent);
+const fill = (text, values) => text.replace(/{(\w+)}/g, (_, key) => values[key]);
+
 // Date form: checks the dates, then opens WhatsApp with the message written out.
 const form = document.querySelector("form[data-wa]");
 if (form) {
@@ -7,6 +11,15 @@ if (form) {
   const nice = (v) => new Date(v + "T12:00").toLocaleDateString(document.documentElement.lang === "sw" ? "sw" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
   from.min = to.min = iso(new Date());
   from.addEventListener("change", () => { to.min = from.value || from.min; });
+
+  // Shows a running total for homes that have a nightly rate.
+  const total = form.querySelector(".total");
+  form.addEventListener("input", () => {
+    const rate = data.homes[home.selectedOptions[0].dataset.slug]?.rate;
+    const nights = Math.round((Date.parse(to.value) - Date.parse(from.value)) / 86400000);
+    total.hidden = !(rate && nights > 0);
+    if (!total.hidden) total.textContent = fill(data.total, { nights, rate, total: (rate * nights).toLocaleString("en-US") });
+  });
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -18,7 +31,7 @@ if (form) {
       place: home.value ? form.dataset.the + home.value : form.dataset.any,
       from: nice(from.value), to: nice(to.value), guests: guests.value,
     };
-    const text = form.dataset.message.replace(/{(\w+)}/g, (_, key) => values[key]);
+    const text = fill(form.dataset.message, values);
     window.location.href = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`;
   });
 }
@@ -46,4 +59,79 @@ viewer.addEventListener("click", (event) => {
 viewer.addEventListener("keydown", (event) => {
   if (event.key === "ArrowRight") show(at + 1);
   if (event.key === "ArrowLeft") show(at - 1);
+});
+
+// Finder: shows only the homes that have everything the guest picked.
+const finder = document.querySelector(".finder");
+if (finder) {
+  finder.hidden = false;
+  const homes = [...document.querySelectorAll(".home")];
+  const chips = [...finder.querySelectorAll("button")];
+  const found = finder.querySelector(".found");
+  finder.addEventListener("click", (event) => {
+    const chip = event.target.closest("button");
+    if (!chip) return;
+    chip.setAttribute("aria-pressed", chip.getAttribute("aria-pressed") !== "true");
+    const wanted = chips.filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.tag);
+    const shown = homes.filter((h) => wanted.every((tag) => h.dataset.tags.split(" ").includes(tag)));
+    // Each home fades out of the one above it, so work that out again.
+    let above = "var(--page)";
+    homes.forEach((h) => {
+      h.hidden = !shown.includes(h);
+      h.classList.toggle("last", h === shown.at(-1));
+      if (h.hidden) return;
+      h.style.setProperty("--from", above);
+      above = getComputedStyle(h).getPropertyValue("--tone");
+    });
+    found.textContent = !wanted.length ? "" : shown.length ? fill(data.match, { n: shown.length }) : data.none;
+  });
+}
+
+// Saved homes: kept on this device, and asked about together on WhatsApp.
+const dock = document.querySelector(".dock");
+const dockStart = { text: dock.textContent, href: dock.href };
+let saved = [];
+try { saved = JSON.parse(localStorage.getItem("nailala-saved") || "[]").filter((slug) => data.homes[slug]); } catch {}
+const saves = document.querySelectorAll("[data-save]");
+function showSaved() {
+  saves.forEach((button) => {
+    const on = saved.includes(button.dataset.save);
+    button.hidden = false;
+    button.setAttribute("aria-pressed", on);
+    button.textContent = on ? data.saved : data.save;
+  });
+  const names = saved.map((slug) => data.the + data.homes[slug].name);
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} ${data.and} ${names.at(-1)}` : names[0];
+  dock.textContent = saved.length ? fill(data.askSaved, { n: saved.length }) : dockStart.text;
+  dock.href = saved.length ? `https://wa.me/${data.wa}?text=${encodeURIComponent(fill(data.savedMessage, { names: list }))}` : dockStart.href;
+}
+saves.forEach((button) => button.addEventListener("click", () => {
+  const slug = button.dataset.save;
+  saved = saved.includes(slug) ? saved.filter((s) => s !== slug) : [...saved, slug];
+  try { localStorage.setItem("nailala-saved", JSON.stringify(saved)); } catch {}
+  showSaved();
+}));
+showSaved();
+
+// Share: the phone's own share menu, or copy the link.
+const share = document.querySelector(".share");
+if (share && (navigator.share || navigator.clipboard)) {
+  share.hidden = false;
+  share.addEventListener("click", async () => {
+    const url = document.querySelector("link[rel=canonical]").href;
+    try {
+      if (navigator.share) return await navigator.share({ title: document.title, url });
+      await navigator.clipboard.writeText(url);
+      share.textContent = data.copied;
+    } catch {}
+  });
+}
+
+// Map: loads only when asked, so the page stays quick on mobile data.
+const map = document.querySelector(".map");
+map?.querySelector("a").addEventListener("click", (event) => {
+  event.preventDefault();
+  const frame = Object.assign(document.createElement("iframe"), { src: map.dataset.map, title: map.dataset.title });
+  map.classList.add("open");
+  map.replaceChildren(frame);
 });
